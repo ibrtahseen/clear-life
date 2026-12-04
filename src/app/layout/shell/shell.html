@@ -13,7 +13,7 @@
   </main>
 
   <nav class="shell__tabbar" aria-label="Primary">
-    @for (item of mobileNavItems; track item.path) {
+    @for (item of navItems; track item.path) {
       <a [routerLink]="item.path" routerLinkActive="shell__tabbar-item--active" class="shell__tabbar-item">
         <mat-icon>{{ item.icon }}</mat-icon>
         <span>{{ item.labelKey | translate }}</span>

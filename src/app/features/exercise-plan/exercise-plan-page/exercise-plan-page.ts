@@ -8,7 +8,6 @@ import { MatIconModule } from '@angular/material/icon';
 
 import { I18n } from '../../../core/services/i18n';
 import { Theme } from '../../../core/services/theme';
-import { Clock } from '../../../core/services/clock';
 import { SettingsStore } from '../../../core/services/settings-store';
 import { ExercisePlan, sessionProgress } from '../../../core/services/exercise-plan';
 import { IsoDate, WeekDay } from '../../../core/models/common.model';
@@ -37,7 +36,6 @@ export class ExercisePlanPage {
   private readonly i18n = inject(I18n);
   private readonly theme = inject(Theme);
   private readonly sanitizer = inject(DomSanitizer);
-  private readonly clock = inject(Clock);
   private readonly settingsStore = inject(SettingsStore);
   private readonly plan = inject(ExercisePlan);
   private readonly confirm = inject(Confirm);
@@ -53,11 +51,22 @@ export class ExercisePlanPage {
   readonly isSelectedToday = computed(() => this.selectedDate() === this.todayIsoDate());
 
   readonly weekDates = computed<IsoDate[]>(() => {
-    const start = startOfWeek(new Date(this.clock.now()), this.settingsStore.settings().firstDayOfWeek);
+    // Follows the selected day, so jumping to next week's session moves the strip with it.
+    const start = startOfWeek(dayjs(this.selectedDate()).toDate(), this.settingsStore.settings().firstDayOfWeek);
     return isoRange(start, start.add(6, 'day'));
   });
 
   readonly blocks = computed(() => blocksForDay(dayjs(this.selectedDate()).day() as WeekDay));
+
+  /** On a rest day, the next date (within a week) that has a session. */
+  readonly nextSessionDate = computed<IsoDate | null>(() => {
+    const from = dayjs(this.selectedDate());
+    for (let i = 1; i <= 7; i++) {
+      const day = from.add(i, 'day');
+      if (blocksForDay(day.day() as WeekDay).length > 0) return day.format('YYYY-MM-DD');
+    }
+    return null;
+  });
 
   // ------------------------------------------------------------ completion
 

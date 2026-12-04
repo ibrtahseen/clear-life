@@ -8,8 +8,6 @@ interface NavItem {
   path: string;
   icon: string;
   labelKey: string;
-  /** Hidden from the mobile tab bar to keep it at 7 items; reachable from the dashboard card. */
-  desktopOnly?: boolean;
 }
 
 @Component({
@@ -29,11 +27,9 @@ export class Shell {
     { path: '/stay-focus', icon: 'timer', labelKey: 'nav.stayFocus' },
     { path: '/statistics', icon: 'bar_chart', labelKey: 'nav.statistics' },
     { path: '/calendar', icon: 'calendar_month', labelKey: 'nav.calendar' },
-    { path: '/exercise-plan', icon: 'fitness_center', labelKey: 'nav.exercisePlan', desktopOnly: true },
+    { path: '/exercise-plan', icon: 'fitness_center', labelKey: 'nav.exercisePlan' },
     { path: '/settings', icon: 'settings', labelKey: 'nav.settings' },
   ];
-
-  readonly mobileNavItems = this.navItems.filter((item) => !item.desktopOnly);
 
   readonly isRtl = computed(() => this.i18n.isRtl());
 }

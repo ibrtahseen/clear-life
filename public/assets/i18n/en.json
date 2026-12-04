@@ -18,7 +18,7 @@
     "loading": "Loading..."
   },
   "nav": {
-    "exercisePlan": "Exercise Plan",
+    "exercisePlan": "Workout",
     "dashboard": "Home",
     "habits": "Habits",
     "prayers": "Prayers",
@@ -106,8 +106,9 @@
     "importFailed": "Could not import this backup file."
   },
   "exercisePlan": {
+    "nextSession": "Next session: {{day}}",
     "nutritionTab": "Nutrition",
-    "sessionTab": "Today's session",
+    "sessionTab": "Today",
     "guideTab": "Full guide",
     "restDay": "Rest & recovery day. A short walk is fine if you feel like it.",
     "progress": "{{done}} / {{total}} done",

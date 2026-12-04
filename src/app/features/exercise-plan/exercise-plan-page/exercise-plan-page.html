@@ -51,6 +51,11 @@
       <div class="plan__rest-day">
         <mat-icon>bedtime</mat-icon>
         <p>{{ 'exercisePlan.restDay' | translate }}</p>
+        @if (nextSessionDate(); as next) {
+          <button mat-stroked-button type="button" (click)="selectDay(next)">
+            {{ 'exercisePlan.nextSession' | translate: { day: weekdayLabel(next) } }}
+          </button>
+        }
       </div>
     } @else {
       <div class="plan__progress">

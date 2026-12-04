@@ -18,7 +18,7 @@
     "loading": "جارٍ التحميل..."
   },
   "nav": {
-    "exercisePlan": "خطة التمارين",
+    "exercisePlan": "التمارين",
     "dashboard": "الرئيسية",
     "habits": "العادات",
     "prayers": "الصلاة",
@@ -106,6 +106,7 @@
     "importFailed": "تعذّر استيراد ملف النسخة الاحتياطية هذا."
   },
   "exercisePlan": {
+    "nextSession": "الجلسة التالية: {{day}}",
     "nutritionTab": "التغذية",
     "sessionTab": "جلسة اليوم",
     "guideTab": "الدليل الكامل",
