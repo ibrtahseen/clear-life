@@ -6,8 +6,6 @@
       {{ 'prayers.noLocation' | translate }}
       <a routerLink="/settings">{{ 'prayers.goToSettings' | translate }}</a>
     </app-inline-message>
-  } @else if (error() === 'fetch-failed') {
-    <app-inline-message severity="warn">{{ 'prayers.fetchFailed' | translate }}</app-inline-message>
   }
 
   @if (nextPrayer(); as next) {
@@ -26,8 +24,6 @@
           <div class="prayers__meta">
             @if (schedule(); as s) {
               <span class="prayers__time">{{ formattedTime(s.times[name]) }}</span>
-            } @else if (loading()) {
-              <span class="prayers__time">{{ 'common.loading' | translate }}</span>
             }
             @if (pageRangeLabel(name); as range) {
               <button type="button" class="prayers__quran-chip" (click)="openReader(name)">
@@ -52,12 +48,6 @@
       </article>
     }
   </section>
-
-  @if (error()) {
-    <button mat-stroked-button type="button" (click)="refreshLocation()">
-      {{ 'common.retry' | translate }}
-    </button>
-  }
 
   <section class="prayers__quran">
     <div class="prayers__quran-icon"><mat-icon>menu_book</mat-icon></div>

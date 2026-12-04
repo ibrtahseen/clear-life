@@ -1,4 +1,5 @@
 import { GeoLocation, Language, ThemeMode, WeekDay } from './common.model';
+import { Madhab, PrayerMethod } from './prayer.model';
 
 export interface NotificationSettings {
   prayerRemindersEnabled: boolean;
@@ -12,6 +13,8 @@ export interface AppSettings {
   theme: ThemeMode;
   firstDayOfWeek: WeekDay;
   location: GeoLocation | null;
+  prayerMethod: PrayerMethod;
+  madhab: Madhab;
   notifications: NotificationSettings;
   quranPagePerPry: number;
   updatedAt: string;

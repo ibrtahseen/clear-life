@@ -9,6 +9,7 @@ import { NotificationRepository } from '../data/repositories/notification-reposi
 import { CalendarRepository } from '../data/repositories/calendar-repository';
 import { AppStateRepository } from '../data/repositories/app-state-repository';
 import { FocusSessionRepository } from '../data/repositories/focus-session-repository';
+import { ExerciseLogRepository } from '../data/repositories/exercise-log-repository';
 import { BACKUP_SCHEMA_VERSION, ClearLifeBackup } from '../models/backup.model';
 
 export const APP_VERSION = '1.0.0';
@@ -27,6 +28,7 @@ export class Backup {
   private readonly calendarRepository = inject(CalendarRepository);
   private readonly appStateRepository = inject(AppStateRepository);
   private readonly focusSessionRepository = inject(FocusSessionRepository);
+  private readonly exerciseLogRepository = inject(ExerciseLogRepository);
 
   async buildBackup(): Promise<ClearLifeBackup> {
     const [
@@ -41,6 +43,7 @@ export class Backup {
       calendarNotes,
       appState,
       focusSessions,
+      exerciseLog,
     ] = await Promise.all([
       this.userRepository.get(),
       this.settingsRepository.get(),
@@ -53,6 +56,7 @@ export class Backup {
       this.calendarRepository.getAll(),
       this.appStateRepository.get(),
       this.focusSessionRepository.getAll(),
+      this.exerciseLogRepository.getAll(),
     ]);
 
     return {
@@ -71,6 +75,7 @@ export class Backup {
         calendarNotes,
         appState,
         focusSessions,
+        exerciseLog,
       },
     };
   }
@@ -148,6 +153,7 @@ export class Backup {
       this.calendarRepository.clear(),
       this.appStateRepository.clear(),
       this.focusSessionRepository.clear(),
+      this.exerciseLogRepository.clear(),
     ]);
 
     if (data.user) await this.userRepository.replace(data.user);
@@ -162,6 +168,7 @@ export class Backup {
     if (data.appState)
       await this.appStateRepository.save({ ...data.appState, onboardingCompleted: true });
     await this.focusSessionRepository.bulkPut(data.focusSessions ?? []);
+    await this.exerciseLogRepository.bulkPut(data.exerciseLog ?? []);
   }
 
   private migrate(backup: ClearLifeBackup): ClearLifeBackup {

@@ -55,6 +55,20 @@
     </section>
 
     <section class="dashboard__card">
+      <h2>{{ 'dashboard.todaysSession' | translate }}</h2>
+      @if (sessionProgress().total === 0) {
+        <app-empty-state variant="inline">{{ 'dashboard.sessionRestDay' | translate }}</app-empty-state>
+      } @else {
+        <p class="dashboard__session-title">{{ sessionTitle() }}</p>
+        <div class="dashboard__session-bar"><span [style.width.%]="sessionProgress().percent"></span></div>
+        <span class="dashboard__session-count">
+          {{ 'exercisePlan.progress' | translate: { done: sessionProgress().done, total: sessionProgress().total } }}
+        </span>
+      }
+      <a routerLink="/exercise-plan" class="dashboard__link">{{ 'dashboard.openSession' | translate }}</a>
+    </section>
+
+    <section class="dashboard__card">
       <h2>{{ 'dashboard.upcomingReminders' | translate }}</h2>
       @if (upcomingReminders().length === 0) {
         <app-empty-state variant="inline">{{ 'dashboard.noReminders' | translate }}</app-empty-state>

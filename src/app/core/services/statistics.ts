@@ -5,7 +5,7 @@ import { HabitHistoryRepository } from '../data/repositories/habit-history-repos
 import { PrayerHistoryRepository } from '../data/repositories/prayer-history-repository';
 import { QuranRepository } from '../data/repositories/quran-repository';
 import { FocusSessionRepository } from '../data/repositories/focus-session-repository';
-import { Habit, HabitHistoryEntry } from '../models/habit.model';
+import { Habit, HabitHistoryEntry, isHabitDueOn } from '../models/habit.model';
 import { HabitCategory, IsoDate, WeekDay } from '../models/common.model';
 import { PRAYER_NAMES } from '../models/prayer.model';
 import {
@@ -25,9 +25,9 @@ function summaryOf(scheduled: number, completed: number): CompletionSummary {
   };
 }
 
-/** True when `habit` is scheduled on `weekday` and already existed on `date`. */
-function isHabitScheduled(habit: Habit, weekday: WeekDay, date: IsoDate): boolean {
-  return habit.schedule.includes(weekday) && habit.createdAt.slice(0, 10) <= date;
+/** True when `habit` is due on `date` and already existed then. */
+function isHabitScheduled(habit: Habit, date: IsoDate): boolean {
+  return habit.createdAt.slice(0, 10) <= date && isHabitDueOn(habit, date);
 }
 
 /** Indexes habit-history entries for O(1) "was this habit completed on this date" lookups. */
@@ -55,9 +55,8 @@ export class Statistics {
     let scheduled = 0;
     let completedCount = 0;
     for (const date of days) {
-      const weekday = dayjs(date).day() as WeekDay;
       for (const habit of habits) {
-        if (!isHabitScheduled(habit, weekday, date)) continue;
+        if (!isHabitScheduled(habit, date)) continue;
         scheduled++;
         if (completed.has(`${habit.id}:${date}`)) completedCount++;
       }
@@ -103,8 +102,7 @@ export class Statistics {
     for (const habit of habits) {
       const bucket = byCategory.get(habit.category) ?? { scheduled: 0, completed: 0 };
       for (const date of days) {
-        const weekday = dayjs(date).day() as WeekDay;
-        if (!isHabitScheduled(habit, weekday, date)) continue;
+        if (!isHabitScheduled(habit, date)) continue;
         bucket.scheduled++;
         if (completed.has(`${habit.id}:${date}`)) {
           bucket.completed++;
@@ -188,8 +186,7 @@ export class Statistics {
     const days = isoRange(dayjs(start), dayjs(end));
 
     return days.map((date) => {
-      const weekday = dayjs(date).day() as WeekDay;
-      const scheduledHabits = habits.filter((h) => isHabitScheduled(h, weekday, date));
+      const scheduledHabits = habits.filter((h) => isHabitScheduled(h, date));
       const completedHabits = scheduledHabits.filter((h) => completed.has(`${h.id}:${date}`)).length;
       const completedPrayers = completedPrayersByDate.get(date) ?? 0;
       const totalScheduled = scheduledHabits.length + PRAYER_NAMES.length;
@@ -232,8 +229,7 @@ export class Statistics {
       let scheduled = 0;
       let completedCount = 0;
       for (const date of days) {
-        const weekday = dayjs(date).day() as WeekDay;
-        if (!isHabitScheduled(habit, weekday, date)) continue;
+        if (!isHabitScheduled(habit, date)) continue;
         scheduled++;
         if (completed.has(`${habit.id}:${date}`)) completedCount++;
       }
@@ -253,7 +249,7 @@ export class Statistics {
       const weekday = dayjs(date).day() as WeekDay;
       const bucket = buckets.get(weekday) ?? { scheduled: 0, completed: 0 };
       for (const habit of habits) {
-        if (!isHabitScheduled(habit, weekday, date)) continue;
+        if (!isHabitScheduled(habit, date)) continue;
         bucket.scheduled++;
         if (completed.has(`${habit.id}:${date}`)) bucket.completed++;
       }
@@ -289,9 +285,8 @@ export class Statistics {
       let scheduled = 0;
       let completedCount = 0;
       for (const date of days) {
-        const weekday = dayjs(date).day() as WeekDay;
         for (const habit of group) {
-          if (!isHabitScheduled(habit, weekday, date)) continue;
+          if (!isHabitScheduled(habit, date)) continue;
           scheduled++;
           if (completed.has(`${habit.id}:${date}`)) completedCount++;
         }

@@ -7,3 +7,4 @@ export * from './quran-repository';
 export * from './notification-repository';
 export * from './calendar-repository';
 export * from './app-state-repository';
+export * from './exercise-log-repository';

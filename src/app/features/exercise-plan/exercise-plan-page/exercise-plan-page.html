@@ -1,0 +1,133 @@
+<div class="plan">
+  <header class="plan__header">
+    <h1>{{ 'exercisePlan.title' | translate }}</h1>
+    <button
+      mat-stroked-button
+      type="button"
+      [disabled]="planHabitsAdded() || addingHabits()"
+      (click)="addPlanHabits()"
+    >
+      <mat-icon>{{ planHabitsAdded() ? 'check' : 'playlist_add' }}</mat-icon>
+      {{ (planHabitsAdded() ? 'exercisePlan.habitsAdded' : 'exercisePlan.addHabits') | translate }}
+    </button>
+  </header>
+
+  <div class="plan__tabs" role="tablist">
+    @for (tab of views; track tab) {
+      <button
+        type="button"
+        role="tab"
+        class="plan__tab"
+        [class.plan__tab--active]="view() === tab"
+        [attr.aria-selected]="view() === tab"
+        (click)="view.set(tab)"
+      >
+        {{ 'exercisePlan.' + tab + 'Tab' | translate }}
+      </button>
+    }
+  </div>
+
+  @if (view() === 'guide') {
+    <iframe class="plan__frame" [src]="guideUrl()" [title]="'exercisePlan.title' | translate"></iframe>
+  } @else if (view() === 'nutrition') {
+    <app-nutrition-plan />
+  } @else {
+    <div class="plan__day-strip">
+      @for (date of weekDates(); track date) {
+        <button
+          type="button"
+          class="plan__day-btn"
+          [class.plan__day-btn--active]="selectedDate() === date"
+          [class.plan__day-btn--today]="date === todayIsoDate()"
+          (click)="selectDay(date)"
+        >
+          <span class="plan__day-name">{{ weekdayLabel(date) }}</span>
+          <span class="plan__day-num">{{ dayNumber(date) }}</span>
+        </button>
+      }
+    </div>
+
+    @if (blocks().length === 0) {
+      <div class="plan__rest-day">
+        <mat-icon>bedtime</mat-icon>
+        <p>{{ 'exercisePlan.restDay' | translate }}</p>
+      </div>
+    } @else {
+      <div class="plan__progress">
+        <div class="plan__progress-text">
+          <span>{{ 'exercisePlan.progress' | translate: { done: progress().done, total: progress().total } }}</span>
+          @if (progress().done === progress().total) {
+            <span class="plan__progress-done">{{ 'exercisePlan.allDone' | translate }}</span>
+          }
+        </div>
+        <div class="plan__progress-bar"><span [style.width.%]="progress().percent"></span></div>
+        @if (!isSelectedToday()) {
+          <p class="plan__hint">{{ 'exercisePlan.viewOnly' | translate }}</p>
+        }
+      </div>
+
+      @for (block of blocks(); track block.id) {
+        <section class="plan__block">
+          <h2><mat-icon>{{ block.icon }}</mat-icon>{{ tx(block.title) }}</h2>
+
+          @for (exercise of block.exercises; track exercise.id) {
+            <article class="plan__exercise" [class.plan__exercise--done]="isDone(exercise)">
+              <button
+                type="button"
+                class="plan__check"
+                [disabled]="!isSelectedToday()"
+                [attr.aria-pressed]="isDone(exercise)"
+                [attr.aria-label]="'exercisePlan.markDone' | translate"
+                (click)="toggle(exercise)"
+              >
+                @if (isDone(exercise)) {
+                  <mat-icon>check</mat-icon>
+                }
+              </button>
+
+              <div class="plan__exercise-body">
+                <h3>{{ tx(exercise.name) }}</h3>
+                <p class="plan__dose">{{ tx(exercise.dose) }}</p>
+
+                @if (exercise.steps) {
+                  <details>
+                    <summary>{{ 'exercisePlan.howTo' | translate }}</summary>
+                    <ol>
+                      @for (step of exercise.steps; track $index) {
+                        <li>{{ tx(step) }}</li>
+                      }
+                    </ol>
+                  </details>
+                }
+                @if (exercise.tip) {
+                  <p class="plan__tip">⚠ {{ tx(exercise.tip) }}</p>
+                }
+
+                <div class="plan__actions">
+                  <a mat-button [href]="videoUrl(exercise)" target="_blank" rel="noopener">
+                    <mat-icon>smart_display</mat-icon>
+                    {{ 'exercisePlan.watchVideo' | translate }}
+                  </a>
+                  @if (exercise.restSeconds) {
+                    <button mat-button type="button" (click)="startRest(exercise.restSeconds)">
+                      <mat-icon>timer</mat-icon>
+                      {{ 'exercisePlan.rest' | translate: { seconds: exercise.restSeconds } }}
+                    </button>
+                  }
+                </div>
+              </div>
+            </article>
+          }
+        </section>
+      }
+    }
+  }
+
+  @if (restRemaining() > 0) {
+    <div class="plan__rest-timer" role="timer" aria-live="polite">
+      <mat-icon>timer</mat-icon>
+      <span class="plan__rest-time">{{ restLabel() }}</span>
+      <button mat-button type="button" (click)="stopRest()">{{ 'exercisePlan.skipRest' | translate }}</button>
+    </div>
+  }
+</div>

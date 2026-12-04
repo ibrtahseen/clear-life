@@ -11,6 +11,9 @@ import { Prayer as PrayerService } from '../../../core/services/prayer';
 import { Habit as HabitService } from '../../../core/services/habit';
 import { Quran as QuranService } from '../../../core/services/quran';
 import { Clock } from '../../../core/services/clock';
+import { ExercisePlan } from '../../../core/services/exercise-plan';
+import { I18n } from '../../../core/services/i18n';
+import { localize } from '../../../core/data/exercise-plan.data';
 import { PRAYER_NAMES, PrayerName } from '../../../core/models/prayer.model';
 import { formatTime, minutesSinceMidnight, parseHHmmToMinutes, todayIso } from '../../../core/utils/date.util';
 import {
@@ -31,6 +34,8 @@ export class DashboardPage {
   private readonly habitService = inject(HabitService);
   private readonly quranService = inject(QuranService);
   private readonly clock = inject(Clock);
+  private readonly exercisePlan = inject(ExercisePlan);
+  private readonly i18n = inject(I18n);
   private readonly dialog = inject(MatDialog);
 
   readonly prayerNames = PRAYER_NAMES;
@@ -52,6 +57,14 @@ export class DashboardPage {
   readonly todaysHabits = this.habitService.todaysHabits;
   readonly habitCompletionMap = this.habitService.completionMap;
 
+  readonly sessionProgress = this.exercisePlan.todayProgress;
+  readonly sessionTitle = computed(() =>
+    this.exercisePlan
+      .todayBlocks()
+      .map((b) => localize(b.title, this.i18n.language()))
+      .join(' · '),
+  );
+
   readonly upcomingReminders = computed(() => {
     const nowMinutes = minutesSinceMidnight(this.today());
     return this.todaysHabits()
@@ -64,6 +77,7 @@ export class DashboardPage {
     void this.prayerService.loadToday();
     void this.habitService.init();
     void this.quranService.init();
+    void this.exercisePlan.loadToday();
   }
 
   isPrayerCompleted(name: PrayerName): boolean {

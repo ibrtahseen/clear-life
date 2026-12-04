@@ -5,6 +5,7 @@ import { PrayerHistoryEntry } from './prayer.model';
 import { QuranProgressState, QuranReadingLogEntry } from './quran.model';
 import { NotificationLogEntry, CalendarNote, AppState } from './notification.model';
 import { FocusSessionEntry } from './focus.model';
+import { ExerciseLogEntry } from './exercise.model';
 
 export const BACKUP_SCHEMA_VERSION = 1;
 
@@ -24,5 +25,7 @@ export interface ClearLifeBackup {
     calendarNotes: CalendarNote[];
     appState: AppState | null;
     focusSessions: FocusSessionEntry[];
+    /** Added after schema v1 — absent in older backups. */
+    exerciseLog?: ExerciseLogEntry[];
   };
 }

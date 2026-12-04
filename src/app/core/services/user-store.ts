@@ -1,6 +1,6 @@
 import { Service, inject, signal } from '@angular/core';
 import { UserRepository } from '../data/repositories/user-repository';
-import { UserProfile } from '../models/user.model';
+import { BodyProfile, UserProfile } from '../models/user.model';
 
 @Service()
 export class UserStore {
@@ -16,5 +16,9 @@ export class UserStore {
   async setName(name: string): Promise<void> {
     const saved = await this.userRepository.save(name);
     this.profile.set(saved);
+  }
+
+  async setBody(body: BodyProfile): Promise<void> {
+    this.profile.set(await this.userRepository.update({ body }));
   }
 }

@@ -11,8 +11,10 @@ import { MatIconModule } from '@angular/material/icon';
 import { Habit as HabitService } from '../../../core/services/habit';
 import { Category as CategoryService } from '../../../core/services/category';
 import { I18n } from '../../../core/services/i18n';
-import { Habit as HabitModel } from '../../../core/models/habit.model';
-import { HabitCategory, WeekDay, HABIT_CATEGORIES } from '../../../core/models/common.model';
+import { Habit as HabitModel, HabitRepeatMode, everyNDaysKey } from '../../../core/models/habit.model';
+import { todayIso } from '../../../core/utils/date.util';
+import { WeekDay, HABIT_CATEGORIES } from '../../../core/models/common.model';
+import { CATEGORY_PRESET_META, PresetCategory } from '../../../core/models/category.model';
 import { TimePicker } from '../../../shared/components/time-picker/time-picker';
 
 export interface HabitFormDialogData {
@@ -22,26 +24,6 @@ export interface HabitFormDialogData {
 interface HabitFormValue {
   title: string;
 }
-
-type PresetCategory = Exclude<HabitCategory, 'custom'>;
-
-/** Fixed icon + color per built-in category — not user-editable. */
-const CATEGORY_PRESET_META: Record<PresetCategory, { icon: string; color: string }> = {
-  health: { icon: 'favorite', color: '#ef4444' },
-  reading: { icon: 'menu_book', color: '#6366f1' },
-  exercise: { icon: 'fitness_center', color: '#22c55e' },
-  study: { icon: 'school', color: '#06b6d4' },
-  work: { icon: 'work', color: '#64748b' },
-  personal: { icon: 'self_improvement', color: '#a855f7' },
-  spirituality: { icon: 'spa', color: '#ec4899' },
-  finance: { icon: 'savings', color: '#f59e0b' },
-  family: { icon: 'family_restroom', color: '#84cc16' },
-  social: { icon: 'groups', color: '#14b8a6' },
-  creativity: { icon: 'palette', color: '#f97316' },
-  sleep: { icon: 'bedtime', color: '#3b82f6' },
-  nutrition: { icon: 'restaurant', color: '#10b981' },
-  mindfulness: { icon: 'psychology', color: '#8b5cf6' },
-};
 
 type CategoryChoice =
   | { kind: 'preset'; key: PresetCategory; icon: string; color: string; label: string }
@@ -78,6 +60,9 @@ const ICON_PRESETS = [
   'eco',
   'checklist',
 ];
+
+const MIN_INTERVAL_DAYS = 2;
+const MAX_INTERVAL_DAYS = 30;
 
 const COLOR_PRESETS = ['#6366f1', '#22c55e', '#f59e0b', '#ef4444', '#06b6d4', '#a855f7', '#ec4899', '#84cc16'];
 
@@ -144,6 +129,14 @@ export class HabitFormDialog {
 
   readonly selectedChoice = signal<CategoryChoice>(this.presetChoices()[5]); // 'personal' fallback
   readonly selectedSchedule = signal<WeekDay[]>(this.habitToEdit?.schedule ?? [0, 1, 2, 3, 4, 5, 6]);
+  readonly repeatMode = signal<HabitRepeatMode>(this.habitToEdit?.repeatMode ?? 'weekdays');
+  readonly intervalDays = signal<number>(this.habitToEdit?.intervalDays ?? MIN_INTERVAL_DAYS);
+  readonly intervalLabelKey = computed(() => everyNDaysKey(this.intervalDays()));
+  readonly minIntervalDays = MIN_INTERVAL_DAYS;
+  readonly maxIntervalDays = MAX_INTERVAL_DAYS;
+  readonly scheduleValid = computed(() =>
+    this.repeatMode() === 'interval' ? this.intervalDays() >= MIN_INTERVAL_DAYS : this.selectedSchedule().length > 0,
+  );
   readonly saving = signal(false);
 
   readonly creatingCategory = signal(false);
@@ -223,8 +216,25 @@ export class HabitFormDialog {
     return this.selectedSchedule().includes(day);
   }
 
+  stepInterval(delta: number): void {
+    this.intervalDays.update((n) => Math.min(MAX_INTERVAL_DAYS, Math.max(MIN_INTERVAL_DAYS, n + delta)));
+  }
+
+  /**
+   * Interval habits count from `intervalStart`. Keep the existing anchor when the rule
+   * didn't change (so editing the title doesn't shift the cycle); otherwise start today.
+   */
+  private resolveIntervalStart(): string | null {
+    if (this.repeatMode() !== 'interval') return null;
+    const prev = this.habitToEdit;
+    if (prev?.repeatMode === 'interval' && prev.intervalDays === this.intervalDays() && prev.intervalStart) {
+      return prev.intervalStart;
+    }
+    return todayIso();
+  }
+
   async save(): Promise<void> {
-    if (!this.habitForm().valid() || this.selectedSchedule().length === 0) return;
+    if (!this.habitForm().valid() || !this.scheduleValid()) return;
     this.saving.set(true);
     try {
       const values = this.habitForm().value();
@@ -236,6 +246,9 @@ export class HabitFormDialog {
         category: choice.kind === 'preset' ? choice.key : ('custom' as const),
         customCategoryId: choice.kind === 'custom' ? choice.id : null,
         schedule: this.selectedSchedule(),
+        repeatMode: this.repeatMode(),
+        intervalDays: this.repeatMode() === 'interval' ? this.intervalDays() : null,
+        intervalStart: this.resolveIntervalStart(),
         reminderTime: this.reminderTime(),
         archived: false,
       };

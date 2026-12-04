@@ -50,6 +50,106 @@
   </section>
 
   <section class="settings__card">
+    <h2>{{ 'settings.body' | translate }}</h2>
+
+    <mat-button-toggle-group [ngModel]="bodyDraft().sex" (ngModelChange)="updateBody('sex', $event)">
+      @for (sex of sexOptions; track sex) {
+        <mat-button-toggle [value]="sex">{{ 'settings.sex.' + sex | translate }}</mat-button-toggle>
+      }
+    </mat-button-toggle-group>
+
+    <div class="settings__body-grid">
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'settings.age' | translate }}</mat-label>
+        <input
+          matInput
+          type="number"
+          inputmode="numeric"
+          min="14"
+          max="100"
+          [ngModel]="bodyDraft().age"
+          (ngModelChange)="updateBodyNumber('age', $event)"
+        />
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'settings.height' | translate }}</mat-label>
+        <input
+          matInput
+          type="number"
+          inputmode="decimal"
+          min="120"
+          max="230"
+          [ngModel]="bodyDraft().heightCm"
+          (ngModelChange)="updateBodyNumber('heightCm', $event)"
+        />
+        <span matTextSuffix>{{ 'settings.cm' | translate }}</span>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'settings.weight' | translate }}</mat-label>
+        <input
+          matInput
+          type="number"
+          inputmode="decimal"
+          min="35"
+          max="250"
+          [ngModel]="bodyDraft().weightKg"
+          (ngModelChange)="updateBodyNumber('weightKg', $event)"
+        />
+        <span matTextSuffix>{{ 'settings.kg' | translate }}</span>
+      </mat-form-field>
+    </div>
+
+    <mat-form-field class="settings__field" appearance="outline">
+      <mat-label>{{ 'settings.activity' | translate }}</mat-label>
+      <mat-select [ngModel]="bodyDraft().activity" (ngModelChange)="updateBody('activity', $event)">
+        @for (level of activityOptions; track level) {
+          <mat-option [value]="level">{{ 'settings.activityLevel.' + level | translate }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <span class="settings__label">{{ 'settings.goal' | translate }}</span>
+    <mat-button-toggle-group [ngModel]="bodyDraft().goal" (ngModelChange)="updateBody('goal', $event)">
+      @for (goal of goalOptions; track goal) {
+        <mat-button-toggle [value]="goal">{{ 'settings.goals.' + goal | translate }}</mat-button-toggle>
+      }
+    </mat-button-toggle-group>
+
+    @if (bodyTargets(); as t) {
+      <div class="settings__body-results">
+        <div class="settings__body-result settings__body-result--main">
+          <span>{{ 'nutrition.calories' | translate }}</span><b>{{ t.calories }}</b>
+        </div>
+        <div class="settings__body-result">
+          <span>{{ 'nutrition.protein' | translate }}</span><b>{{ t.proteinG }} {{ 'nutrition.g' | translate }}</b>
+        </div>
+        <div class="settings__body-result">
+          <span>{{ 'nutrition.carbs' | translate }}</span><b>{{ t.carbsG }} {{ 'nutrition.g' | translate }}</b>
+        </div>
+        <div class="settings__body-result">
+          <span>{{ 'nutrition.fat' | translate }}</span><b>{{ t.fatG }} {{ 'nutrition.g' | translate }}</b>
+        </div>
+        <div class="settings__body-result">
+          <span>{{ 'nutrition.bmi' | translate }}</span><b>{{ t.bmi }}</b>
+        </div>
+      </div>
+      <p class="settings__hint">{{ 'nutrition.maintenanceIs' | translate: { kcal: t.maintenance } }}</p>
+    } @else {
+      <p class="settings__hint">{{ 'settings.bodyIncomplete' | translate }}</p>
+    }
+
+    <div class="settings__row">
+      <button mat-flat-button type="button" [disabled]="!bodyValid() || !bodyDirty()" (click)="saveBody()">
+        {{ 'common.save' | translate }}
+      </button>
+      <a mat-button routerLink="/exercise-plan" [queryParams]="{ tab: 'nutrition' }">
+        <mat-icon>restaurant_menu</mat-icon>
+        {{ 'settings.viewMealPlan' | translate }}
+      </a>
+    </div>
+  </section>
+
+  <section class="settings__card">
     <h2>{{ 'settings.prayerLocation' | translate }}</h2>
     <div class="settings__option-grid settings__option-grid--two">
       <button
@@ -94,6 +194,33 @@
           }
         </mat-autocomplete>
       </mat-form-field>
+    }
+
+    <mat-form-field class="settings__field" appearance="outline">
+      <mat-label>{{ 'settings.prayerMethod' | translate }}</mat-label>
+      <mat-select [ngModel]="settings().prayerMethod" (ngModelChange)="setPrayerMethod($event)">
+        @for (method of prayerMethods; track method) {
+          <mat-option [value]="method">{{ 'settings.prayerMethods.' + method | translate }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <span class="settings__label">{{ 'settings.madhab' | translate }}</span>
+    <mat-button-toggle-group [ngModel]="settings().madhab" (ngModelChange)="setMadhab($event)">
+      @for (madhab of madhabs; track madhab) {
+        <mat-button-toggle [value]="madhab">{{ 'settings.madhabs.' + madhab | translate }}</mat-button-toggle>
+      }
+    </mat-button-toggle-group>
+
+    @if (prayerPreview(); as preview) {
+      <div class="settings__prayer-preview">
+        @for (name of prayerNames; track name) {
+          <div>
+            <span>{{ 'prayers.' + name | translate }}</span>
+            <b>{{ formattedTime(preview.times[name]) }}</b>
+          </div>
+        }
+      </div>
     }
 
   </section>

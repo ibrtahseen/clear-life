@@ -140,3 +140,43 @@
     color: var(--mat-sys-on-primary, #fff);
   }
 }
+
+.habit-form__repeat-modes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.4rem;
+}
+
+.habit-form__repeat-mode {
+  padding: 0.5rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid var(--mat-sys-outline-variant);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.85rem;
+
+  &--active {
+    border-color: var(--mat-sys-primary);
+    background: var(--mat-sys-primary);
+    color: var(--mat-sys-on-primary, #fff);
+  }
+}
+
+.habit-form__interval {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.habit-form__interval-value {
+  min-width: 7rem;
+  text-align: center;
+  font-weight: 600;
+}
+
+.habit-form__hint {
+  font-size: 0.78rem;
+  opacity: 0.7;
+}

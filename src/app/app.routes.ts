@@ -44,6 +44,11 @@ export const routes: Routes = [
           import('./features/stay-focus/stay-focus-page/stay-focus-page').then((m) => m.StayFocusPage),
       },
       {
+        path: 'exercise-plan',
+        loadComponent: () =>
+          import('./features/exercise-plan/exercise-plan-page/exercise-plan-page').then((m) => m.ExercisePlanPage),
+      },
+      {
         path: 'settings',
         loadComponent: () =>
           import('./features/settings/settings-page/settings-page').then((m) => m.SettingsPage),

@@ -15,6 +15,7 @@ import { PrayerHistoryRepository } from '../../../core/data/repositories/prayer-
 import { FocusSessionRepository } from '../../../core/data/repositories/focus-session-repository';
 import { PRAYER_NAMES } from '../../../core/models/prayer.model';
 import { WeekDay } from '../../../core/models/common.model';
+import { isHabitDueOn } from '../../../core/models/habit.model';
 import { toIsoDate, startOfWeek, formatDuration, formatTime } from '../../../core/utils/date.util';
 
 interface CalendarDay {
@@ -150,14 +151,13 @@ export class CalendarPage {
   private readonly dayDetailResource = resource({
     params: () => ({ date: this.selectedDate() }),
     loader: async ({ params }) => {
-      const weekday = dayjs(params.date).day() as WeekDay;
       const [allHabits, habitHistory, prayerHistory, focusSessions] = await Promise.all([
         this.habitRepository.getActive(),
         this.habitHistoryRepository.getForDate(params.date),
         this.prayerHistoryRepository.getForDate(params.date),
         this.focusSessionRepository.getForDate(params.date),
       ]);
-      const scheduledHabits = allHabits.filter((h) => h.schedule.includes(weekday));
+      const scheduledHabits = allHabits.filter((h) => isHabitDueOn(h, params.date));
       const sortedSessions = focusSessions.slice().sort((a, b) => a.startedAt.localeCompare(b.startedAt));
       return {
         habits: scheduledHabits.map((h) => ({

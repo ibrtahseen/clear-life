@@ -7,6 +7,7 @@ import { QuranProgressState, QuranReadingLogEntry } from '../models/quran.model'
 import { NotificationLogEntry, CalendarNote, AppState } from '../models/notification.model';
 import { Category } from '../models/category.model';
 import { FocusCountdown, FocusSessionEntry } from '../models/focus.model';
+import { ExerciseLogEntry } from '../models/exercise.model';
 
 
 export class ClearLifeDatabase extends Dexie {
@@ -23,6 +24,7 @@ export class ClearLifeDatabase extends Dexie {
   categories!: Table<Category, number>;
   focusCountdowns!: Table<FocusCountdown, number>;
   focusSessions!: Table<FocusSessionEntry, number>;
+  exerciseLog!: Table<ExerciseLogEntry, number>;
 
   constructor() {
     super('ClearLifeDB');
@@ -47,6 +49,10 @@ export class ClearLifeDatabase extends Dexie {
 
     this.version(3).stores({
       focusSessions: '++id, countdownId, date',
+    });
+
+    this.version(4).stores({
+      exerciseLog: '++id, date, &[date+exerciseId]',
     });
   }
 }

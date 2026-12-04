@@ -1,8 +1,8 @@
 import { Service, computed, inject, signal } from '@angular/core';
 import { HabitRepository } from '../data/repositories/habit-repository';
 import { HabitHistoryRepository } from '../data/repositories/habit-history-repository';
-import { Habit as HabitModel, HabitHistoryEntry } from '../models/habit.model';
-import { IsoDate, WeekDay } from '../models/common.model';
+import { Habit as HabitModel, HabitHistoryEntry, isHabitDueOn } from '../models/habit.model';
+import { IsoDate } from '../models/common.model';
 import { todayIso } from '../utils/date.util';
 
 @Service()
@@ -26,8 +26,8 @@ export class Habit {
   );
 
   readonly todaysHabits = computed(() => {
-    const today = new Date().getDay() as WeekDay;
-    return this.activeHabits().filter((h) => h.schedule.includes(today));
+    const today = todayIso();
+    return this.activeHabits().filter((h) => isHabitDueOn(h, today));
   });
 
   readonly completionMap = computed(() => {

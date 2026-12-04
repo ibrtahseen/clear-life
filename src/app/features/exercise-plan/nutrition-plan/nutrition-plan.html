@@ -1,0 +1,76 @@
+@if (targets(); as t) {
+  <div class="nutrition__targets">
+    <div class="nutrition__target nutrition__target--main">
+      <span>{{ 'nutrition.calories' | translate }}</span>
+      <b>{{ t.calories }}</b>
+      <small>{{ 'nutrition.maintenanceIs' | translate: { kcal: t.maintenance } }}</small>
+    </div>
+    <div class="nutrition__target">
+      <span>{{ 'nutrition.protein' | translate }}</span><b>{{ t.proteinG }} {{ 'nutrition.g' | translate }}</b>
+    </div>
+    <div class="nutrition__target">
+      <span>{{ 'nutrition.carbs' | translate }}</span><b>{{ t.carbsG }} {{ 'nutrition.g' | translate }}</b>
+    </div>
+    <div class="nutrition__target">
+      <span>{{ 'nutrition.fat' | translate }}</span><b>{{ t.fatG }} {{ 'nutrition.g' | translate }}</b>
+    </div>
+    <div class="nutrition__target">
+      <span>{{ 'nutrition.water' | translate }}</span><b>{{ t.waterL }} {{ 'nutrition.liters' | translate }}</b>
+    </div>
+  </div>
+
+  <h2>{{ 'nutrition.sampleDay' | translate }}</h2>
+  <div class="nutrition__table-wrap">
+    <table class="nutrition__table">
+      <thead>
+        <tr>
+          <th>{{ 'nutrition.meal' | translate }}</th>
+          <th>{{ 'nutrition.calories' | translate }}</th>
+          <th>{{ 'nutrition.protein' | translate }}</th>
+          <th>{{ 'nutrition.examples' | translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (meal of meals(); track meal.id) {
+          <tr>
+            <td>
+              <b>{{ tx(meal.name) }}</b>
+              <small>{{ tx(meal.time) }}</small>
+            </td>
+            <td class="nutrition__num">{{ meal.calories }}</td>
+            <td class="nutrition__num">{{ meal.protein }} {{ 'nutrition.g' | translate }}</td>
+            <td>
+              <ul>
+                @for (option of meal.options; track $index) {
+                  <li>{{ tx(option) }}</li>
+                }
+              </ul>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <p class="nutrition__hint">{{ 'nutrition.portionHint' | translate }}</p>
+
+  <h2>{{ 'nutrition.proteinReference' | translate }}</h2>
+  <div class="nutrition__reference">
+    @for (item of proteinReference; track $index) {
+      <div>
+        <span>{{ tx(item.food) }}</span><b>{{ item.protein }} {{ 'nutrition.g' | translate }}</b>
+      </div>
+    }
+  </div>
+
+  <p class="nutrition__hint">{{ 'nutrition.disclaimer' | translate }}</p>
+  <a mat-button routerLink="/settings">
+    <mat-icon>tune</mat-icon>
+    {{ 'nutrition.editBody' | translate }}
+  </a>
+} @else {
+  <div class="nutrition__empty">
+    <mat-icon>restaurant</mat-icon>
+    <p>{{ 'nutrition.needBody' | translate }}</p>
+    <a mat-flat-button routerLink="/settings">{{ 'nutrition.goToSettings' | translate }}</a>
+  </div>
+}

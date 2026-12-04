@@ -104,6 +104,9 @@
                   </span>
                 }
                 <span class="habits__category-tag">{{ categoryLabel(habit) }}</span>
+                @if (habit.repeatMode === 'interval') {
+                  <span class="habits__category-tag">{{ intervalLabelKey(habit) | translate: { count: habit.intervalDays } }}</span>
+                }
               </div>
             </div>
 

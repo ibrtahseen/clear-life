@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { form, FormField, required } from '@angular/forms/signals';
+import { RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -28,12 +29,18 @@ import {
   WeekDay,
   WEEK_DAY_OPTIONS,
 } from '../../../core/models/common.model';
+import { ActivityLevel, BodyGoal, BodyProfile, Sex } from '../../../core/models/user.model';
+import { MADHABS, Madhab, PRAYER_METHODS, PRAYER_NAMES, PrayerMethod } from '../../../core/models/prayer.model';
+import { Prayer } from '../../../core/services/prayer';
+import { formatTime } from '../../../core/utils/date.util';
+import { isValidBody, nutritionTargets } from '../../../core/utils/nutrition.util';
 
 @Component({
   selector: 'app-settings-page',
   imports: [
     FormsModule,
     FormField,
+    RouterLink,
     TranslatePipe,
     MatButtonModule,
     MatFormFieldModule,
@@ -58,6 +65,7 @@ export class SettingsPage {
   private readonly backup = inject(Backup);
   private readonly notification = inject(Notification);
   private readonly confirm = inject(Confirm);
+  private readonly prayer = inject(Prayer);
   private readonly translate = inject(TranslateService);
 
   readonly settings = computed(() => this.settingsStore.settings());
@@ -93,6 +101,28 @@ export class SettingsPage {
   readonly gpsError = signal<string | null>(null);
   readonly gpsStatus = signal<'idle' | 'success'>(this.settings().location?.type === 'gps' ? 'success' : 'idle');
 
+  readonly prayerMethods = PRAYER_METHODS;
+  readonly madhabs = MADHABS;
+  readonly prayerNames = PRAYER_NAMES;
+  /** Today's times with the current method, so the effect of a change is visible immediately. */
+  readonly prayerPreview = this.prayer.schedule;
+
+  readonly sexOptions: Sex[] = ['male', 'female'];
+  readonly activityOptions: ActivityLevel[] = ['sedentary', 'light', 'moderate', 'active'];
+  readonly goalOptions: BodyGoal[] = ['lose', 'maintain', 'gain'];
+
+  /** Unsaved edits of the body profile; numbers stay undefined until typed. */
+  readonly bodyDraft = signal<Partial<BodyProfile>>(
+    this.userStore.profile()?.body ?? { sex: 'male', activity: 'light', goal: 'maintain' },
+  );
+  readonly bodyDirty = signal(false);
+  readonly bodyValid = computed(() => isValidBody(this.bodyDraft()));
+  /** Live preview of the targets while editing. */
+  readonly bodyTargets = computed(() => {
+    const draft = this.bodyDraft();
+    return isValidBody(draft) ? nutritionTargets(draft) : null;
+  });
+
   readonly notificationPermission = this.notification.permission;
   readonly exporting = signal(false);
   readonly importing = signal(false);
@@ -109,6 +139,36 @@ export class SettingsPage {
     if (!this.nameForm.name().valid()) return;
     await this.userStore.setName(this.nameForm().value().name.trim());
     this.nameDirty.set(false);
+  }
+
+  updateBody<K extends keyof BodyProfile>(key: K, value: BodyProfile[K]): void {
+    this.bodyDraft.update((draft) => ({ ...draft, [key]: value }));
+    this.bodyDirty.set(true);
+  }
+
+  /** Number inputs give '' when cleared — treat that as "not entered". */
+  updateBodyNumber(key: 'age' | 'heightCm' | 'weightKg', value: number | string | null): void {
+    const n = value === '' || value === null ? undefined : Number(value);
+    this.updateBody(key, n as number);
+  }
+
+  async saveBody(): Promise<void> {
+    const draft = this.bodyDraft();
+    if (!isValidBody(draft)) return;
+    await this.userStore.setBody(draft);
+    this.bodyDirty.set(false);
+  }
+
+  async setPrayerMethod(prayerMethod: PrayerMethod): Promise<void> {
+    await this.settingsStore.update({ prayerMethod });
+  }
+
+  async setMadhab(madhab: Madhab): Promise<void> {
+    await this.settingsStore.update({ madhab });
+  }
+
+  formattedTime(time: string): string {
+    return formatTime(time);
   }
 
   async setTheme(theme: ThemeMode): Promise<void> {

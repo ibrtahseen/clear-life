@@ -9,8 +9,8 @@ import { CdkDragDrop, DragDropModule, moveItemInArray } from '@angular/cdk/drag-
 
 import { Habit as HabitService } from '../../../core/services/habit';
 import { Category as CategoryService } from '../../../core/services/category';
-import { Habit as HabitModel, HabitHistoryEntry } from '../../../core/models/habit.model';
-import { IsoDate, WeekDay } from '../../../core/models/common.model';
+import { Habit as HabitModel, HabitHistoryEntry, everyNDaysKey, isHabitDueOn } from '../../../core/models/habit.model';
+import { IsoDate } from '../../../core/models/common.model';
 import { SettingsStore } from '../../../core/services/settings-store';
 import { Clock } from '../../../core/services/clock';
 import { formatTime, isoRange, startOfWeek, toIsoDate } from '../../../core/utils/date.util';
@@ -59,7 +59,6 @@ export class HabitsPage {
     return isoRange(start, start.add(6, 'day'));
   });
 
-  readonly selectedWeekday = computed(() => dayjs(this.selectedDate()).day() as WeekDay);
   readonly isSelectedToday = computed(() => this.selectedDate() === this.todayIsoDate());
 
   private readonly selectedCompletionMap = computed(() => {
@@ -75,10 +74,10 @@ export class HabitsPage {
    * the end so it's obvious what's next.
    */
   readonly displayedHabits = computed(() => {
-    const weekday = this.selectedWeekday();
+    const date = this.selectedDate();
     const map = this.selectedCompletionMap();
     return this.habits()
-      .filter((h) => h.schedule.includes(weekday))
+      .filter((h) => isHabitDueOn(h, date))
       .slice()
       .sort((a, b) => {
         const aDone = a.id != null && (map.get(a.id) ?? false);
@@ -235,6 +234,10 @@ export class HabitsPage {
 
   categoryLabel(habit: HabitModel): string {
     return this.categoryService.labelFor(habit);
+  }
+
+  intervalLabelKey(habit: HabitModel): string {
+    return everyNDaysKey(habit.intervalDays ?? 0);
   }
 
   formattedReminderTime(time: string): string {

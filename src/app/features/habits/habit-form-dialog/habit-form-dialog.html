@@ -84,19 +84,68 @@
     </div>
   }
 
-  <span class="habit-form__label">{{ 'habits.scheduleLabel' | translate }}</span>
-  <div class="habit-form__weekdays">
-    @for (day of weekDays(); track day.value) {
-      <button
-        type="button"
-        class="habit-form__weekday"
-        [class.habit-form__weekday--active]="isDaySelected(day.value)"
-        (click)="toggleDay(day.value)"
-      >
-        {{ day.label }}
-      </button>
-    }
+  <span class="habit-form__label">{{ 'habits.repeatLabel' | translate }}</span>
+  <div class="habit-form__repeat-modes" role="radiogroup" [attr.aria-label]="'habits.repeatLabel' | translate">
+    <button
+      type="button"
+      role="radio"
+      class="habit-form__repeat-mode"
+      [class.habit-form__repeat-mode--active]="repeatMode() === 'weekdays'"
+      [attr.aria-checked]="repeatMode() === 'weekdays'"
+      (click)="repeatMode.set('weekdays')"
+    >
+      {{ 'habits.repeatWeekdays' | translate }}
+    </button>
+    <button
+      type="button"
+      role="radio"
+      class="habit-form__repeat-mode"
+      [class.habit-form__repeat-mode--active]="repeatMode() === 'interval'"
+      [attr.aria-checked]="repeatMode() === 'interval'"
+      (click)="repeatMode.set('interval')"
+    >
+      {{ 'habits.repeatInterval' | translate }}
+    </button>
   </div>
+
+  @if (repeatMode() === 'weekdays') {
+    <span class="habit-form__label">{{ 'habits.scheduleLabel' | translate }}</span>
+    <div class="habit-form__weekdays">
+      @for (day of weekDays(); track day.value) {
+        <button
+          type="button"
+          class="habit-form__weekday"
+          [class.habit-form__weekday--active]="isDaySelected(day.value)"
+          (click)="toggleDay(day.value)"
+        >
+          {{ day.label }}
+        </button>
+      }
+    </div>
+  } @else {
+    <div class="habit-form__interval">
+      <button
+        mat-icon-button
+        type="button"
+        [disabled]="intervalDays() <= minIntervalDays"
+        [attr.aria-label]="'habits.intervalLess' | translate"
+        (click)="stepInterval(-1)"
+      >
+        <mat-icon>remove</mat-icon>
+      </button>
+      <span class="habit-form__interval-value">{{ intervalLabelKey() | translate: { count: intervalDays() } }}</span>
+      <button
+        mat-icon-button
+        type="button"
+        [disabled]="intervalDays() >= maxIntervalDays"
+        [attr.aria-label]="'habits.intervalMore' | translate"
+        (click)="stepInterval(1)"
+      >
+        <mat-icon>add</mat-icon>
+      </button>
+    </div>
+    <span class="habit-form__hint">{{ 'habits.intervalHint' | translate }}</span>
+  }
 
   <span class="habit-form__label">{{ 'habits.reminderLabel' | translate }}</span>
   <app-time-picker [value]="reminderTime()" (valueChange)="reminderTime.set($event)" />
@@ -109,7 +158,7 @@
   <button
     mat-flat-button
     type="button"
-    [disabled]="!habitForm().valid() || selectedSchedule().length === 0 || saving()"
+    [disabled]="!habitForm().valid() || !scheduleValid() || saving()"
     (click)="save()"
   >
     {{ 'common.save' | translate }}

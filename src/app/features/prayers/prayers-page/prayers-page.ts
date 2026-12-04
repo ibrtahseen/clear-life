@@ -26,7 +26,6 @@ export class PrayersPage {
 
   readonly prayerNames = PRAYER_NAMES;
   readonly schedule = this.prayerService.schedule;
-  readonly loading = this.prayerService.loading;
   readonly error = this.prayerService.error;
   readonly completionMap = this.prayerService.completionMap;
   readonly nextPrayer = this.prayerService.nextPrayer;
@@ -95,9 +94,5 @@ export class PrayersPage {
 
   quranRangeLabel(): string {
     return this.quranService.currentRangeLabel();
-  }
-
-  async refreshLocation(): Promise<void> {
-    await this.prayerService.refreshLocation();
   }
 }
