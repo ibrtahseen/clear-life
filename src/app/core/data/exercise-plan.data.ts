@@ -47,14 +47,14 @@ export interface ProgressionPhase {
   note: Text;
 }
 
-/** Gym progression. Only gym exercises (those with `perSet`) follow it; home rehab doses stay fixed. */
+/** Gym progression. Only gym exercises (those with `perSet`) follow it; home doses stay fixed. */
 export const PROGRESSION: ProgressionPhase[] = [
   {
     fromWeek: 1,
     toWeek: 2,
     sets: t('2', '2'),
     rir: '3–4',
-    note: t('Initial return phase: 2 sets per exercise. Don’t train to failure.', 'مرحلة العودة الأولية: مجموعتان لكل تمرين. لا تصل للفشل العضلي.'),
+    note: t('Starting phase: 2 sets per exercise. Don’t train to failure.', 'مرحلة البداية: مجموعتان لكل تمرين. لا تصل للفشل العضلي.'),
   },
   {
     fromWeek: 3,
@@ -88,7 +88,7 @@ export function doseForWeek(exercise: PlanExercise, week: number): Text {
   return exercise.perSet ? doseForPhase(exercise.perSet, phaseForWeek(week)) : exercise.dose;
 }
 
-// ---------------------------------------------------------------- neck & upper-back rehab
+// ---------------------------------------------------------------- neck & upper back
 
 const chinTuck: PlanExercise = {
   id: 'chin-tuck',
@@ -99,7 +99,7 @@ const chinTuck: PlanExercise = {
     t('Glide the chin straight back (a “double chin”) without tilting the head.', 'اسحب الذقن للخلف بشكل مستقيم (كأنك تصنع ذقنًا مزدوجة) دون إمالة الرأس.'),
     t('Hold briefly, then relax.', 'ثبّت قليلًا ثم أرخِ.'),
   ],
-  tip: t('Gentle effort; no pain at the base of the skull.', 'جهد خفيف، ودون ألم أسفل الجمجمة.'),
+  tip: t('Gentle effort; don’t press hard.', 'جهد خفيف، ولا تضغط بقوة.'),
   video: 'Chin tuck',
 };
 
@@ -125,7 +125,7 @@ const neckIsometrics: PlanExercise = {
     t('Palm on the forehead; press gently with no actual movement.', 'ضع كفّك على الجبهة وادفع برفق دون أي حركة فعلية.'),
     t('Repeat on the right and left side of the head.', 'كرر على الجانب الأيمن ثم الأيسر من الرأس.'),
   ],
-  tip: t('Don’t add resistance backwards if it provokes your pain.', 'لا تضف مقاومة للخلف إذا كانت تثير ألمك.'),
+  tip: t('Start with the comfortable directions; add backward resistance only if it feels comfortable.', 'ابدأ بالاتجاهات المريحة، ولا تضف مقاومة للخلف إلا إذا كانت مريحة.'),
   video: 'Neck isometrics',
 };
 
@@ -252,7 +252,7 @@ const foamRollerThoracic: PlanExercise = {
   name: t('Foam roller thoracic mobility', 'حركة الصدر على Foam Roller'),
   dose: t('8 reps, if comfortable', '8 تكرارات إذا كانت مريحة'),
   steps: [t('Roller across the upper back, hands supporting the head; extend gently over it.', 'الرول عرضيًا خلف أعلى الظهر واليدان تسندان الرأس؛ مِل للخلف فوقه برفق.')],
-  tip: t('Skip it if it irritates the neck.', 'اتركه إن أثار الرقبة.'),
+  tip: t('Skip it if it’s uncomfortable.', 'اتركه إن لم يكن مريحًا.'),
   video: 'Foam roller thoracic extension',
 };
 
@@ -323,7 +323,7 @@ export const PLAN_BLOCKS: Record<string, PlanBlock> = {
     icon: 'fitness_center',
     exercises: [
       gym('hack-squat', 'Hack Squat', sets('10'), COMPOUND_REST),
-      gym('romanian-deadlift', 'Romanian Deadlift', sets('10'), COMPOUND_REST, t('If it provokes lower-back pain, swap it for Hip Thrust.', 'إذا أثار ألم أسفل الظهر، استبدله بـ Hip Thrust.')),
+      gym('romanian-deadlift', 'Romanian Deadlift', sets('10'), COMPOUND_REST, t('If it bothers your lower back, swap it for Hip Thrust.', 'إذا أزعج أسفل ظهرك، استبدله بـ Hip Thrust.')),
       gym('bulgarian-split-squat', 'Bulgarian Split Squat', setsEach('10', 'each leg', 'لكل رجل'), COMPOUND_REST),
       gym('seated-leg-curl', 'Seated Leg Curl', sets('12'), ISOLATION_REST),
       gym('standing-calf-raise', 'Standing Calf Raise', sets('15'), ISOLATION_REST),
@@ -363,7 +363,7 @@ export const PLAN_BLOCKS: Record<string, PlanBlock> = {
   },
   neckA: {
     id: 'neckA',
-    title: t('Home — neck rehab', 'المنزل — تأهيل الرقبة'),
+    title: t('Home — neck & upper back', 'المنزل — الرقبة والظهر العلوي'),
     icon: 'self_improvement',
     note: t('After the gym or at a separate time.', 'بعد الجيم أو في وقت منفصل.'),
     exercises: [
@@ -377,7 +377,7 @@ export const PLAN_BLOCKS: Record<string, PlanBlock> = {
   },
   neckB: {
     id: 'neckB',
-    title: t('Home — neck rehab', 'المنزل — تأهيل الرقبة'),
+    title: t('Home — neck & upper back', 'المنزل — الرقبة والظهر العلوي'),
     icon: 'self_improvement',
     note: t('After the gym or at a separate time.', 'بعد الجيم أو في وقت منفصل.'),
     exercises: [chinTuck, deepNeckFlexor, neckIsometrics, bandPullApart, wallSlides, openBook],
@@ -396,7 +396,7 @@ export const PLAN_BLOCKS: Record<string, PlanBlock> = {
   },
   rehabFull: {
     id: 'rehabFull',
-    title: t('Home rehab session — 20 min', 'جلسة تأهيل منزلية — 20 دقيقة'),
+    title: t('Home session — 20 min', 'جلسة منزلية — 20 دقيقة'),
     icon: 'self_improvement',
     exercises: [
       { ...chinTuck, dose: t('2 × 10, hold 5 s', '2 × 10، تثبيت 5 ثوانٍ') },
@@ -409,7 +409,7 @@ export const PLAN_BLOCKS: Record<string, PlanBlock> = {
   },
   rehabLight: {
     id: 'rehabLight',
-    title: t('Home rehab — lighter session', 'تأهيل منزلي — جلسة أخف'),
+    title: t('Home — lighter session', 'المنزل — جلسة أخف'),
     icon: 'spa',
     exercises: [
       chinTuck,
@@ -430,29 +430,29 @@ export const PLAN_BLOCKS: Record<string, PlanBlock> = {
 
 /** Each day's headline and focus, as in the weekly table. */
 export const PLAN_DAYS: Record<WeekDay, { title: Text; focus: Text }> = {
-  6: { title: t('Upper A + home rehab', 'Upper A + تأهيل منزلي'), focus: t('Chest, back, shoulders and arms', 'صدر وظهر وأكتاف وذراعان') },
-  0: { title: t('Lower A + trunk rehab', 'Lower A + تأهيل الجذع'), focus: t('Legs and trunk muscles', 'أرجل وعضلات الجذع') },
-  1: { title: t('Home rehab + walk', 'تأهيل منزلي + مشي'), focus: t('Neck and upper-back mobility', 'حركة الرقبة والظهر العلوي') },
+  6: { title: t('Upper A + home exercises', 'Upper A + تمارين منزلية'), focus: t('Chest, back, shoulders and arms', 'صدر وظهر وأكتاف وذراعان') },
+  0: { title: t('Lower A + trunk work', 'Lower A + تمارين الجذع'), focus: t('Legs and trunk muscles', 'أرجل وعضلات الجذع') },
+  1: { title: t('Home exercises + walk', 'تمارين منزلية + مشي'), focus: t('Neck and upper-back mobility', 'حركة الرقبة والظهر العلوي') },
   2: { title: t('Rest & light activity', 'راحة ونشاط خفيف'), focus: t('Walking and moving through the day', 'مشي وحركة خلال اليوم') },
-  3: { title: t('Upper B + home rehab', 'Upper B + تأهيل منزلي'), focus: t('Chest, back, shoulders and arms', 'صدر وظهر وأكتاف وذراعان') },
-  4: { title: t('Lower B + trunk rehab', 'Lower B + تأهيل الجذع'), focus: t('Legs, hips and trunk muscles', 'أرجل وورك وعضلات الجذع') },
-  5: { title: t('Home rehab + walk', 'تأهيل منزلي + مشي'), focus: t('Recovery and light movement', 'تعافٍ وحركة خفيفة') },
+  3: { title: t('Upper B + home exercises', 'Upper B + تمارين منزلية'), focus: t('Chest, back, shoulders and arms', 'صدر وظهر وأكتاف وذراعان') },
+  4: { title: t('Lower B + trunk work', 'Lower B + تمارين الجذع'), focus: t('Legs, hips and trunk muscles', 'أرجل وورك وعضلات الجذع') },
+  5: { title: t('Home exercises + walk', 'تمارين منزلية + مشي'), focus: t('Recovery and light movement', 'تعافٍ وحركة خفيفة') },
 };
 
 /** What the plan is built around, shown above the rules. */
 export const PLAN_INTRO: Text = t(
-  'Built around chronic lower-neck pain that worsens when tilting the head back, pain between the shoulder blades, and symptoms that improve with exercise. Rehab load is spread so it doesn’t pile on top of resistance-training fatigue.',
-  'البرنامج مبني على حالتك: ألم مزمن أسفل الرقبة يزداد مع إرجاع الرأس، ألم بين لوحي الكتف، وتحسن الأعراض مع النشاط الرياضي. وُزّعت الأحمال بحيث لا تتراكم تمارين التأهيل فوق إجهاد تمارين المقاومة.',
+  'A weekly program that combines muscle building in the gym with neck, upper-back and trunk exercises at home, spread so the home work doesn’t pile on top of resistance-training fatigue.',
+  'برنامج أسبوعي يجمع بين بناء العضلات في الجيم وتمارين الرقبة والظهر العلوي والجذع في المنزل، مع توزيع الأحمال بحيث لا تتراكم التمارين المنزلية فوق إجهاد تمارين المقاومة.',
 );
 
 /** Rules not to compromise on. */
 export const PLAN_RULES: Text[] = [
-  t('No neck harness or weights on the head at this stage.', 'لا تستخدم Neck Harness أو أوزانًا على الرأس في هذه المرحلة.'),
+  t('No neck harness or weights on the head.', 'لا تستخدم Neck Harness أو أوزانًا على الرأس.'),
   t('Don’t force the neck to look up.', 'لا تجبر الرقبة على النظر للأعلى.'),
   t('Don’t train to failure in the first two weeks.', 'لا تتدرب حتى الفشل العضلي في أول أسبوعين.'),
   t('If pain increases and lasts into the next day, reduce the load or volume.', 'إذا زاد الألم واستمر إلى اليوم التالي، قلل الحمل أو حجم التدريب.'),
   t('New weakness or numbness → stop the exercise and get a medical assessment.', 'إذا ظهر ضعف أو تنميل جديد، أوقف التمرين واطلب تقييمًا طبيًا.'),
-  t('You don’t need to do the full rehab routine twice a day.', 'لا تحتاج إلى أداء تمارين التأهيل كاملة مرتين يوميًا.'),
+  t('You don’t need to do the full home routine twice a day.', 'لا تحتاج إلى أداء التمارين المنزلية كاملة مرتين يوميًا.'),
 ];
 
 /** Weekly schedule (Saturday-first week). Tuesday is rest. */
@@ -492,6 +492,8 @@ export interface PlanHabitTemplate {
   category: Exclude<HabitCategory, 'custom'>;
   schedule: WeekDay[];
   blocks: string[];
+  /** Earlier titles, so habits added under an old name stay linked. */
+  formerTitles?: string[];
 }
 
 export const PLAN_HABITS: PlanHabitTemplate[] = [
@@ -502,7 +504,8 @@ export const PLAN_HABITS: PlanHabitTemplate[] = [
     blocks: ['warmup', 'upperA', 'lowerA', 'upperB', 'lowerB'],
   },
   {
-    title: t('Neck & upper-back rehab', 'تأهيل الرقبة والظهر العلوي'),
+    title: t('Neck & upper-back routine', 'روتين الرقبة والظهر العلوي'),
+    formerTitles: ['Neck & upper-back rehab', 'تأهيل الرقبة والظهر العلوي'],
     category: 'health',
     schedule: [6, 1, 3, 5],
     blocks: ['neckA', 'neckB', 'rehabFull', 'rehabLight'],

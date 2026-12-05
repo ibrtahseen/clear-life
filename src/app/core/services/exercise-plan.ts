@@ -30,7 +30,7 @@ export function sessionProgress(blocks: PlanBlock[], doneIds: ReadonlySet<string
 }
 
 /**
- * Today's state of the neck & back plan, shared by the plan page and the dashboard card:
+ * Today's state of the exercise plan, shared by the plan page and the dashboard card:
  * which exercises are ticked off, ticking them, and keeping the linked plan habits in step.
  */
 @Service()
@@ -102,7 +102,12 @@ export class ExercisePlan {
   private linkedHabit(template: PlanHabitTemplate): HabitModel | undefined {
     return this.habitService
       .activeHabits()
-      .find((h) => h.title === template.title.en || h.title === template.title.ar);
+      .find(
+        (h) =>
+          h.title === template.title.en ||
+          h.title === template.title.ar ||
+          (template.formerTitles?.includes(h.title) ?? false),
+      );
   }
 
   /**

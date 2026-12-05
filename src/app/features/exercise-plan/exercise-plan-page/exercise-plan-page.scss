@@ -20,7 +20,7 @@
 
 .plan__tabs {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 0.4rem;
   margin-bottom: 1rem;
 }
@@ -121,6 +121,40 @@
   ul {
     padding-inline-start: 1.25rem;
   }
+}
+
+.plan__tips {
+  padding: 0.85rem 1rem;
+  margin-bottom: 0.9rem;
+  border-radius: 20px;
+  border: 1px solid var(--mat-sys-outline-variant);
+
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0 0 0.5rem;
+    font-size: 1rem;
+
+    mat-icon {
+      color: var(--mat-sys-primary);
+    }
+  }
+
+  p,
+  ul {
+    margin: 0.35rem 0;
+    font-size: 0.9rem;
+    line-height: 1.65;
+  }
+
+  ul {
+    padding-inline-start: 1.25rem;
+  }
+}
+
+.plan__tips-footer {
+  color: var(--mat-sys-on-surface-variant);
 }
 
 .plan__block-note {

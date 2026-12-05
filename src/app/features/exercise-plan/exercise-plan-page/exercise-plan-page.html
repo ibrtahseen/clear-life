@@ -29,6 +29,25 @@
 
   @if (view() === 'nutrition') {
     <app-nutrition-plan />
+  } @else if (view() === 'tips') {
+    @for (section of tips; track section.id) {
+      <section class="plan__tips">
+        <h2><mat-icon>{{ section.icon }}</mat-icon>{{ tx(section.title) }}</h2>
+        @if (section.intro) {
+          <p>{{ tx(section.intro) }}</p>
+        }
+        @if (section.items.length) {
+          <ul>
+            @for (item of section.items; track $index) {
+              <li>{{ tx(item) }}</li>
+            }
+          </ul>
+        }
+        @if (section.footer) {
+          <p class="plan__tips-footer">{{ tx(section.footer) }}</p>
+        }
+      </section>
+    }
   } @else {
     <app-day-strip [selected]="selectedDate()" [today]="todayIsoDate()" (selectedChange)="selectDay($event)" />
 

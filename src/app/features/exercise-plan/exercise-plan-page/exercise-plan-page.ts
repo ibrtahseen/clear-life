@@ -25,13 +25,14 @@ import {
   videoSearchUrl,
 } from '../../../core/data/exercise-plan.data';
 import { NutritionPlan } from '../nutrition-plan/nutrition-plan';
+import { EXERCISE_TIPS } from '../../../core/data/exercise-tips.data';
 import { DayStrip } from '../../../shared/components/day-strip/day-strip';
 
-const VIEWS = ['session', 'nutrition'] as const;
+const VIEWS = ['session', 'tips', 'nutrition'] as const;
 type View = (typeof VIEWS)[number];
 
 /**
- * The gym & neck-rehab plan as a daily session: the plan's weekly schedule picks the
+ * The weekly workout plan as a daily session: the plan's weekly schedule picks the
  * blocks for the selected day, exercises are ticked off (today only, via the shared
  * ExercisePlan service) and gym lifts get a rest timer. Gym doses follow the 8-week
  * progression, counted from the plan start date in settings.
@@ -51,6 +52,7 @@ export class ExercisePlanPage {
   private readonly translate = inject(TranslateService);
 
   readonly views = VIEWS;
+  readonly tips = EXERCISE_TIPS;
   readonly view = signal<View>(this.initialView());
 
   // ------------------------------------------------------------ day selection
