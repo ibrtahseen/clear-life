@@ -290,7 +290,7 @@ export const PLAN_BLOCKS: Record<string, PlanBlock> = {
       gym('machine-chest-press', 'Machine Chest Press', sets('12'), COMPOUND_REST),
       gym('lat-pulldown', 'Neutral Grip Lat Pulldown', sets('12'), COMPOUND_REST, t('Pull to the upper chest; no neck jutting.', 'اسحب إلى أعلى الصدر دون دفع الرأس.')),
       cableLateralRaise,
-      gym('triceps-pushdown', 'Rope Triceps Pushdown', sets('12'), ISOLATION_REST),
+      gym('rope-triceps-pushdown', 'Rope Triceps Pushdown', sets('12'), ISOLATION_REST),
       gym('db-curl', 'Dumbbell Biceps Curl', sets('12'), ISOLATION_REST),
       gym('face-pull', 'Face Pull', sets('15'), ISOLATION_REST, t('Light; no shrugging.', 'وزن خفيف دون رفع الكتفين.')),
     ],
@@ -321,7 +321,7 @@ export const PLAN_BLOCKS: Record<string, PlanBlock> = {
       gym('rear-delt-fly', 'Rear Delt Fly', sets('15'), ISOLATION_REST),
       cableLateralRaise,
       gym('hammer-curl', 'Hammer Curl', sets('12'), ISOLATION_REST),
-      gym('triceps-pushdown', 'Triceps Cable Pushdown', sets('12'), ISOLATION_REST),
+      gym('cable-triceps-pushdown', 'Triceps Cable Pushdown', sets('12'), ISOLATION_REST),
     ],
   },
   lowerB: {
