@@ -31,18 +31,14 @@ export class PrayersPage {
   readonly prayerNames = PRAYER_NAMES;
   readonly error = this.prayerService.error;
 
-  // ------------------------------------------------------------ day selection
-
   readonly todayIsoDate = computed(() => toIsoDate(new Date(this.clock.now())));
   readonly selectedDate = signal<IsoDate>(this.todayIsoDate());
   readonly isSelectedToday = computed(() => this.selectedDate() === this.todayIsoDate());
 
-  /** Times of the selected day; today's come live from the service. */
   readonly schedule = computed(() =>
     this.isSelectedToday() ? this.prayerService.schedule() : this.prayerService.scheduleFor(this.selectedDate()),
   );
 
-  /** History of a past/future day; today's comes live from the service (shared with the dashboard). */
   private readonly otherDayHistory = signal<PrayerHistoryEntry[]>([]);
   readonly completionMap = computed(() => {
     if (this.isSelectedToday()) return this.prayerService.completionMap();
@@ -98,12 +94,6 @@ export class PrayersPage {
     return range ? `${range.start}-${range.end}` : null;
   }
 
-  /**
-   * Tapping an incomplete prayer opens the Quran reader first — completion
-   * (and the page award) happens when the user finishes reading and taps
-   * "Mark as Read & Prayed" inside the dialog. Tapping an already-completed
-   * prayer just un-marks it directly; there's nothing to read when undoing.
-   */
   async toggle(name: PrayerName): Promise<void> {
     if (this.isCompleted(name)) {
       await this.prayerService.toggleCompletionForDate(this.selectedDate(), name, true);

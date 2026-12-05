@@ -9,10 +9,6 @@ import { I18n } from '../../../core/services/i18n';
 import { SettingsStore } from '../../../core/services/settings-store';
 import { isoRange, startOfWeek } from '../../../core/utils/date.util';
 
-/**
- * A week of day buttons with previous/next-week arrows and a "Today" shortcut. The week
- * follows the selected date, so any past or future day can be reached.
- */
 @Component({
   selector: 'app-day-strip',
   imports: [TranslatePipe, MatButtonModule, MatIconModule],
@@ -34,7 +30,6 @@ export class DayStrip {
     return isoRange(start, start.add(6, 'day'));
   });
 
-  /** e.g. "Dec 5 – 11, 2026" in the current language. */
   readonly rangeLabel = computed(() => {
     const dates = this.weekDates();
     const locale = this.i18n.language() === 'ar' ? 'ar-IQ-u-nu-latn' : 'en';
@@ -54,7 +49,6 @@ export class DayStrip {
     if (date !== this.selected()) this.selectedChange.emit(date);
   }
 
-  /** Same weekday, one week back or forward. */
   shiftWeek(delta: 1 | -1): void {
     this.select(dayjs(this.selected()).add(delta * 7, 'day').format('YYYY-MM-DD'));
   }

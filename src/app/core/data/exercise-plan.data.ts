@@ -1,23 +1,18 @@
 import { HabitCategory, Language, WeekDay } from '../models/common.model';
 
-/** A string in both supported languages. */
 export interface Text {
   en: string;
   ar: string;
 }
 
 export interface PlanExercise {
-  /** Stable key — stored in the exercise log, so never rename an existing id. */
   id: string;
   name: Text;
   dose: Text;
   steps?: Text[];
   tip?: Text;
-  /** English name used for the YouTube demo search. */
   video: string;
-  /** Suggested rest between sets (gym lifts only). */
   restSeconds?: number;
-  /** Gym exercises: the per-set target; the sets and RIR come from the current progression phase. */
   perSet?: Text;
 }
 
@@ -25,7 +20,6 @@ export interface PlanBlock {
   id: string;
   title: Text;
   icon: string;
-  /** Short guidance shown under the block title. */
   note?: Text;
   exercises: PlanExercise[];
 }
@@ -36,10 +30,7 @@ const ISOLATION_REST = 75;
 const t = (en: string, ar: string): Text => ({ en, ar });
 const sameText = (value: string): Text => ({ en: value, ar: value });
 
-// ---------------------------------------------------------------- 8-week progression
-
 export interface ProgressionPhase {
-  /** First and last week of the phase; the last phase has no end and holds from then on. */
   fromWeek: number;
   toWeek: number | null;
   sets: Text;
@@ -47,7 +38,6 @@ export interface ProgressionPhase {
   note: Text;
 }
 
-/** Gym progression. Only gym exercises (those with `perSet`) follow it; home doses stay fixed. */
 export const PROGRESSION: ProgressionPhase[] = [
   {
     fromWeek: 1,
@@ -83,12 +73,9 @@ function doseForPhase(perSet: Text, phase: ProgressionPhase): Text {
   return t(`${phase.sets.en} × ${perSet.en} · RIR ${phase.rir}`, `${phase.sets.ar} × ${perSet.ar} · RIR ${phase.rir}`);
 }
 
-/** The dose to show for the given week: gym exercises follow the progression, the rest is fixed. */
 export function doseForWeek(exercise: PlanExercise, week: number): Text {
   return exercise.perSet ? doseForPhase(exercise.perSet, phaseForWeek(week)) : exercise.dose;
 }
-
-// ---------------------------------------------------------------- neck & upper back
 
 const chinTuck: PlanExercise = {
   id: 'chin-tuck',
@@ -104,7 +91,6 @@ const chinTuck: PlanExercise = {
 };
 
 const deepNeckFlexor: PlanExercise = {
-  // Id kept from the earlier plan so logged history stays linked.
   id: 'chin-nod',
   name: sameText('Deep Neck Flexor Activation'),
   dose: t('2 × 8', '2 × 8'),
@@ -200,10 +186,7 @@ const bandExternalRotation: PlanExercise = {
   video: 'Band external rotation',
 };
 
-// ---------------------------------------------------------------- trunk & mobility
-
 const catCamel: PlanExercise = {
-  // Id kept from the earlier plan so logged history stays linked.
   id: 'cat-cow',
   name: sameText('Cat-Camel'),
   dose: t('1 × 10', '1 × 10'),
@@ -263,9 +246,6 @@ const walk = (id: string, en: string, ar: string): PlanExercise => ({
   video: 'Brisk walking',
 });
 
-// ---------------------------------------------------------------- gym
-
-/** A gym exercise: `perSet` is the reps (or time) per set; sets × RIR follow the progression phase. */
 const gym = (id: string, name: string, perSet: Text, restSeconds: number, tip?: Text): PlanExercise => ({
   id,
   name: sameText(name),
@@ -287,8 +267,6 @@ const sets = (reps: string): Text => sameText(reps);
 const setsEach = (reps: string, en: string, ar: string): Text => t(`${reps} ${en}`, `${reps} ${ar}`);
 
 const cableLateralRaise = gym('cable-lateral-raise', 'Cable Lateral Raise', sets('15'), ISOLATION_REST, t('Don’t hike the shoulders.', 'لا ترفع الكتفين نحو الأذنين.'));
-
-// ---------------------------------------------------------------- blocks
 
 export const PLAN_BLOCKS: Record<string, PlanBlock> = {
   warmup: {
@@ -428,7 +406,6 @@ export const PLAN_BLOCKS: Record<string, PlanBlock> = {
   },
 };
 
-/** Each day's headline and focus, as in the weekly table. */
 export const PLAN_DAYS: Record<WeekDay, { title: Text; focus: Text }> = {
   6: { title: t('Upper A + home exercises', 'Upper A + تمارين منزلية'), focus: t('Chest, back, shoulders and arms', 'صدر وظهر وأكتاف وذراعان') },
   0: { title: t('Lower A + trunk work', 'Lower A + تمارين الجذع'), focus: t('Legs and trunk muscles', 'أرجل وعضلات الجذع') },
@@ -439,13 +416,11 @@ export const PLAN_DAYS: Record<WeekDay, { title: Text; focus: Text }> = {
   5: { title: t('Home exercises + walk', 'تمارين منزلية + مشي'), focus: t('Recovery and light movement', 'تعافٍ وحركة خفيفة') },
 };
 
-/** What the plan is built around, shown above the rules. */
 export const PLAN_INTRO: Text = t(
   'A weekly program that combines muscle building in the gym with neck, upper-back and trunk exercises at home, spread so the home work doesn’t pile on top of resistance-training fatigue.',
   'برنامج أسبوعي يجمع بين بناء العضلات في الجيم وتمارين الرقبة والظهر العلوي والجذع في المنزل، مع توزيع الأحمال بحيث لا تتراكم التمارين المنزلية فوق إجهاد تمارين المقاومة.',
 );
 
-/** Rules not to compromise on. */
 export const PLAN_RULES: Text[] = [
   t('No neck harness or weights on the head.', 'لا تستخدم Neck Harness أو أوزانًا على الرأس.'),
   t('Don’t force the neck to look up.', 'لا تجبر الرقبة على النظر للأعلى.'),
@@ -455,7 +430,6 @@ export const PLAN_RULES: Text[] = [
   t('You don’t need to do the full home routine twice a day.', 'لا تحتاج إلى أداء التمارين المنزلية كاملة مرتين يوميًا.'),
 ];
 
-/** Weekly schedule (Saturday-first week). Tuesday is rest. */
 export const PLAN_SCHEDULE: Record<WeekDay, string[]> = {
   6: ['warmup', 'upperA', 'neckA'],
   0: ['warmup', 'lowerA', 'trunkA'],
@@ -474,7 +448,6 @@ export function localize(text: Text, language: Language): string {
   return language === 'ar' ? text.ar : text.en;
 }
 
-/** Unique exercise ids across the given blocks (an exercise may appear in more than one). */
 export function exerciseIdsOf(blocks: PlanBlock[]): Set<string> {
   return new Set(blocks.flatMap((b) => b.exercises.map((e) => e.id)));
 }
@@ -483,16 +456,11 @@ export function videoSearchUrl(exercise: PlanExercise): string {
   return `https://www.youtube.com/results?search_query=${encodeURIComponent(`${exercise.video} exercise proper form`)}`;
 }
 
-/**
- * Habits the "add to my habits" button creates — one per recurring part of the plan.
- * Finishing every exercise of a habit's `blocks` scheduled today ticks the habit off too.
- */
 export interface PlanHabitTemplate {
   title: Text;
   category: Exclude<HabitCategory, 'custom'>;
   schedule: WeekDay[];
   blocks: string[];
-  /** Earlier titles, so habits added under an old name stay linked. */
   formerTitles?: string[];
 }
 

@@ -10,7 +10,6 @@ import { Text, localize } from '../../../core/data/exercise-plan.data';
 import { MEAL_SLOTS, PROTEIN_REFERENCE } from '../../../core/data/meal-plan.data';
 import { nutritionTargets } from '../../../core/utils/nutrition.util';
 
-/** Daily targets from the user's body profile, split into a sample day of meals. */
 @Component({
   selector: 'app-nutrition-plan',
   imports: [RouterLink, TranslatePipe, MatButtonModule, MatIconModule],

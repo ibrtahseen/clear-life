@@ -25,7 +25,6 @@ export interface ClearLifeBackup {
     calendarNotes: CalendarNote[];
     appState: AppState | null;
     focusSessions: FocusSessionEntry[];
-    /** Added after schema v1 — absent in older backups. */
     exerciseLog?: ExerciseLogEntry[];
   };
 }

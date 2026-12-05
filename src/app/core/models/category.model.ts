@@ -1,6 +1,5 @@
 import { HabitCategory } from './common.model';
 
-/** A user-created custom category (icon + color chosen at creation time). */
 export interface Category {
   id?: number;
   name: string;
@@ -12,7 +11,6 @@ export interface Category {
 
 export type PresetCategory = Exclude<HabitCategory, 'custom'>;
 
-/** Fixed icon + color per built-in category — not user-editable. */
 export const CATEGORY_PRESET_META: Record<PresetCategory, { icon: string; color: string }> = {
   health: { icon: 'favorite', color: '#ef4444' },
   reading: { icon: 'menu_book', color: '#6366f1' },

@@ -17,7 +17,6 @@ export interface AppSettings {
   madhab: Madhab;
   notifications: NotificationSettings;
   quranPagePerPry: number;
-  /** First day of week 1 of the exercise plan's progression; null until the plan page is first opened. */
   planStartDate: IsoDate | null;
   updatedAt: string;
 }

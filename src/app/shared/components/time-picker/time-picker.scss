@@ -215,8 +215,6 @@
   }
 }
 
-/** Sized to the picker's own box, not the viewport — a narrow dialog on a wide
- * screen needs the same compacting a narrow phone screen would get. */
 @container (max-width: 300px) {
   .time-picker__period-btn .mat-icon {
     display: none;

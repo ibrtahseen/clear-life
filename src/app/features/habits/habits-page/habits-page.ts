@@ -18,7 +18,6 @@ import { DayStrip } from '../../../shared/components/day-strip/day-strip';
 import { HabitFormDialog, HabitFormDialogData } from '../habit-form-dialog/habit-form-dialog';
 import { ArchivedHabitsDialog } from '../archived-habits-dialog/archived-habits-dialog';
 
-/** Horizontal drag distance (px) past which a card release triggers archive. */
 const SWIPE_ARCHIVE_THRESHOLD = 90;
 
 @Component({
@@ -43,7 +42,6 @@ export class HabitsPage {
   readonly selectedDate = signal<IsoDate>(this.todayIsoDate());
   private readonly selectedHistory = signal<HabitHistoryEntry[]>([]);
 
-  /** When on, the day list becomes drag-reorderable instead of swipe-to-archive. */
   readonly reorderMode = signal(false);
 
   private readonly swipingHabitId = signal<number | null>(null);
@@ -59,10 +57,6 @@ export class HabitsPage {
     return map;
   });
 
-  /**
-   * Habits scheduled on the selected weekday, with completed ones sorted to
-   * the end so it's obvious what's next.
-   */
   readonly displayedHabits = computed(() => {
     const date = this.selectedDate();
     const map = this.selectedCompletionMap();
@@ -101,7 +95,6 @@ export class HabitsPage {
     return habit.id != null ? (this.selectedCompletionMap().get(habit.id) ?? false) : false;
   }
 
-  /** Completion can be toggled on any day — past days to catch up, future ones to log ahead. */
   async toggle(habit: HabitModel): Promise<void> {
     if (!habit.id) return;
     const date = this.selectedDate();
@@ -126,9 +119,6 @@ export class HabitsPage {
       data: { habit },
       width: '28rem',
       maxWidth: '92vw',
-      // Editing opens straight into a filled-out form — autofocusing the title
-      // input would pop the mobile keyboard immediately for no reason. Creating
-      // still focuses it since typing the title is the first thing to do.
       autoFocus: habit ? 'dialog' : true,
     });
     ref.afterClosed().subscribe((saved) => {
@@ -152,11 +142,6 @@ export class HabitsPage {
     }
   }
 
-  /**
-   * Reordering happens on the day-filtered subset (`displayedHabits`), but persisted order
-   * spans every habit — so the subset's new relative order is spliced back into the full
-   * list at the positions its members already occupied, leaving other habits untouched.
-   */
   onDrop(event: CdkDragDrop<HabitModel[]>): void {
     if (!this.reorderMode() || event.previousIndex === event.currentIndex) return;
     const subset = this.displayedHabits();

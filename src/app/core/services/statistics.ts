@@ -25,12 +25,10 @@ function summaryOf(scheduled: number, completed: number): CompletionSummary {
   };
 }
 
-/** True when `habit` is due on `date` and already existed then. */
 function isHabitScheduled(habit: Habit, date: IsoDate): boolean {
   return habit.createdAt.slice(0, 10) <= date && isHabitDueOn(habit, date);
 }
 
-/** Indexes habit-history entries for O(1) "was this habit completed on this date" lookups. */
 function completionIndex(history: HabitHistoryEntry[]): Set<string> {
   const set = new Set<string>();
   for (const entry of history) {
@@ -207,7 +205,6 @@ export class Statistics {
     return progress.completions * QURAN_TOTAL_PAGES + (progress.currentPage - 1);
   }
 
-  /** Total focused seconds per day over the range, including days with no sessions. */
   async focusSecondsByDay(start: IsoDate, end: IsoDate): Promise<{ date: IsoDate; seconds: number }[]> {
     const sessions = await this.focusSessionRepository.getForRange(start, end);
     const days = isoRange(dayjs(start), dayjs(end));
@@ -218,7 +215,6 @@ export class Statistics {
     return days.map((date) => ({ date, seconds: secondsByDate.get(date) ?? 0 }));
   }
 
-  /** Per-habit completion rate over the range, for ranking/charting individual habit performance. */
   async habitPerformance(start: IsoDate, end: IsoDate): Promise<{ habit: Habit; summary: CompletionSummary }[]> {
     const habits = await this.habitRepository.getActive();
     const history = await this.habitHistoryRepository.getForRange(start, end);
@@ -237,7 +233,6 @@ export class Statistics {
     });
   }
 
-  /** Habit completion rate broken down by day of week, for spotting "you do best on X" patterns. */
   async habitCompletionByWeekday(start: IsoDate, end: IsoDate): Promise<{ day: WeekDay; summary: CompletionSummary }[]> {
     const habits = await this.habitRepository.getActive();
     const history = await this.habitHistoryRepository.getForRange(start, end);
@@ -262,7 +257,6 @@ export class Statistics {
     });
   }
 
-  /** Completion rate for habits reminded in the morning (before noon) vs the evening (5pm+). */
   async habitCompletionByTimeOfDay(
     start: IsoDate,
     end: IsoDate,
@@ -297,7 +291,6 @@ export class Statistics {
     return { morning: rateFor(morningHabits), evening: rateFor(eveningHabits) };
   }
 
-  /** Average focus-session duration bucketed into 2-hour blocks of the day, to find when focus runs longest. */
   async focusAverageDurationByBlock(
     start: IsoDate,
     end: IsoDate,
@@ -318,7 +311,6 @@ export class Statistics {
     });
   }
 
-  /** Combined habit+prayer completion rate for the current month vs the previous one. */
   async monthOverMonthDelta(referenceDate = new Date()): Promise<{ currentRate: number; previousRate: number } | null> {
     const year = referenceDate.getFullYear();
     const month = referenceDate.getMonth() + 1;

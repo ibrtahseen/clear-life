@@ -50,7 +50,6 @@ export class FocusTimer {
     this.countdowns.update((list) => list.filter((c) => c.id !== id));
   }
 
-  /** Starts a countdown's focus phase; stops whichever countdown was previously running. */
   run(id: number): void {
     const countdown = this.countdowns().find((c) => c.id === id);
     if (!countdown) return;
@@ -81,7 +80,6 @@ export class FocusTimer {
     this.stopTicking();
   }
 
-  /** Persists elapsed focus time; a no-op for break phases or sessions too short to matter. */
   private async recordSession(active: ActiveFocusSession, endedAt: number): Promise<void> {
     if (active.phase !== 'focus') return;
     const durationSeconds = Math.round((endedAt - active.startedAt) / 1000);

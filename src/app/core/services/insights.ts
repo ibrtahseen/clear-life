@@ -13,7 +13,6 @@ const MIN_MONTH_DELTA = 2;
 const MIN_BEST_HABIT_SAMPLE = 3;
 const MIN_BEST_HABIT_RATE = 70;
 
-/** Turns raw Statistics aggregates into a handful of narrative observations, e.g. "You complete 95% of your habits on Mondays." */
 @Service()
 export class Insights {
   private readonly statisticsService = inject(Statistics);

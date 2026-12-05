@@ -42,7 +42,6 @@ export class Quran {
     return { pages, cursor, wraps };
   }
 
-  /** Expands a possibly-wrapping start/end range (as stored in the log) into the full list of pages. */
   expandRange(range: PrayerPageRange): number[] {
     const pages: number[] = [range.start];
     let cursor = range.start;
@@ -53,7 +52,6 @@ export class Quran {
     return pages;
   }
 
-  /** Awards the configured number of sequential pages for a completed prayer, wrapping after 604. */
   async awardPagesForPrayer(date: IsoDate, prayerName: PrayerName): Promise<void> {
     const current = this.progress();
     const { pages, cursor, wraps } = this.buildPages(current.currentPage, this.pagesPerPrayer());
@@ -75,13 +73,6 @@ export class Quran {
     this.progress.set(updated);
   }
 
-  /**
-   * Reverses the award for a prayer completion that was un-checked. Rather than
-   * resetting the cursor to this entry's start page (which would discard any
-   * pages awarded by a *later* prayer if an earlier one is un-checked out of
-   * order), the cursor and completions are replayed from the remaining log in
-   * award order — so only this entry's pages are ever removed.
-   */
   async revokePagesForPrayer(date: IsoDate, prayerName: PrayerName): Promise<void> {
     const log = await this.quranRepository.getLog();
     const entry = [...log].reverse().find((e) => e.date === date && e.prayerName === prayerName);
@@ -109,7 +100,6 @@ export class Quran {
     this.progress.set(updated);
   }
 
-  /** Human-readable label for the next pages that will be awarded, e.g. "603-604" or "604-1". */
   currentRangeLabel(): string {
     const { pages } = this.buildPages(this.progress().currentPage, this.pagesPerPrayer());
     const start = pages[0];
@@ -117,12 +107,6 @@ export class Quran {
     return start === end ? `${start}` : `${start}-${end}`;
   }
 
-  /**
-   * Page range assigned to each of today's prayers: the actual awarded range
-   * (from the log) for already-completed prayers, and a prospective range —
-   * simulated forward from the current cursor — for prayers still pending,
-   * in prayer order (Fajr..Isha) so ranges stay sequential.
-   */
   async pageRangesForDate(
     date: IsoDate,
     completedPrayers: ReadonlySet<PrayerName>,

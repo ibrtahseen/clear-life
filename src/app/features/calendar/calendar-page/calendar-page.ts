@@ -38,7 +38,6 @@ interface CalendarWeek {
   days: CalendarDay[];
 }
 
-/** The 42-day (6-week) grid range covering `month`, starting on `firstDayOfWeek`. */
 function monthGridRange(month: string, firstDayOfWeek: WeekDay): { start: dayjs.Dayjs; end: dayjs.Dayjs } {
   const monthStart = dayjs(`${month}-01`);
   const start = startOfWeek(monthStart, firstDayOfWeek);
@@ -123,7 +122,6 @@ export class CalendarPage {
     });
   });
 
-  /** The month grid grouped into its 6 week rows, each independently selectable. */
   readonly weeks = computed<CalendarWeek[]>(() => {
     const all = this.days();
     const todayIso = this.todayIso();
@@ -142,7 +140,6 @@ export class CalendarPage {
     return weeks;
   });
 
-  /** Week row containing the currently selected day — drives the active-row highlight. */
   readonly selectedWeekStart = computed(() => {
     const date = this.selectedDate();
     return this.weeks().find((w) => w.days.some((d) => d.date === date))?.start ?? null;
@@ -193,7 +190,6 @@ export class CalendarPage {
     this.selectedDate.set(date);
   }
 
-  /** Jumps to a week row: lands on today if it falls in that week, else the week's first day. */
   selectWeek(week: CalendarWeek): void {
     const todayInWeek = week.days.find((d) => d.date === this.todayIso());
     this.selectDay(todayInWeek ? todayInWeek.date : week.days[0].date);
@@ -228,7 +224,6 @@ export class CalendarPage {
     });
   }
 
-  /** Compact "Nm"/"NhNm" form for the tight space inside a day cell. */
   focusCellLabel(seconds: number): string {
     const minutes = Math.round(seconds / 60);
     if (minutes < 60) return `${minutes}m`;

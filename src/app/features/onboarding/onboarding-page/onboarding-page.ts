@@ -176,9 +176,6 @@ export class OnboardingPage {
 
       await this.appStateRepository.markOnboardingComplete();
 
-      // Hard navigation (not the Router) so a freshly-chosen RTL language
-      // re-bootstraps the app with Angular Material's Directionality set
-      // correctly from the start — it doesn't react to a live dir change.
       window.location.href = '/dashboard';
     } finally {
       this.saving.set(false);

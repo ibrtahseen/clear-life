@@ -104,20 +104,17 @@ export class SettingsPage {
   readonly prayerMethods = PRAYER_METHODS;
   readonly madhabs = MADHABS;
   readonly prayerNames = PRAYER_NAMES;
-  /** Today's times with the current method, so the effect of a change is visible immediately. */
   readonly prayerPreview = this.prayer.schedule;
 
   readonly sexOptions: Sex[] = ['male', 'female'];
   readonly activityOptions: ActivityLevel[] = ['sedentary', 'light', 'moderate', 'active'];
   readonly goalOptions: BodyGoal[] = ['lose', 'maintain', 'gain'];
 
-  /** Unsaved edits of the body profile; numbers stay undefined until typed. */
   readonly bodyDraft = signal<Partial<BodyProfile>>(
     this.userStore.profile()?.body ?? { sex: 'male', activity: 'light', goal: 'maintain' },
   );
   readonly bodyDirty = signal(false);
   readonly bodyValid = computed(() => isValidBody(this.bodyDraft()));
-  /** Live preview of the targets while editing. */
   readonly bodyTargets = computed(() => {
     const draft = this.bodyDraft();
     return isValidBody(draft) ? nutritionTargets(draft) : null;
@@ -146,7 +143,6 @@ export class SettingsPage {
     this.bodyDirty.set(true);
   }
 
-  /** Number inputs give '' when cleared — treat that as "not entered". */
   updateBodyNumber(key: 'age' | 'heightCm' | 'weightKg', value: number | string | null): void {
     const n = value === '' || value === null ? undefined : Number(value);
     this.updateBody(key, n as number);

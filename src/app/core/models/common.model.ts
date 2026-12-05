@@ -58,7 +58,6 @@ export interface StepOption<T> {
   icon?: string;
 }
 
-/** Shared between onboarding and settings so the two option lists never drift apart. */
 export const LANGUAGE_OPTIONS: StepOption<Language>[] = [
   { label: 'English', value: 'en' },
   { label: 'العربية', value: 'ar' },

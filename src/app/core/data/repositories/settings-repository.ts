@@ -11,7 +11,6 @@ export function buildDefaultSettings(): AppSettings {
     theme: 'system',
     firstDayOfWeek: 6,
     location: null,
-    // Matches the former UmmahAPI default, so existing users see unchanged times.
     prayerMethod: 'MuslimWorldLeague',
     madhab: 'shafi',
     notifications: { ...DEFAULT_NOTIFICATION_SETTINGS },
@@ -30,7 +29,6 @@ export class SettingsRepository {
 
   async get(): Promise<AppSettings> {
     const existing = await this.table.get(SINGLETON_ID);
-    // Merge over defaults so records saved before a field existed still get a value.
     return { ...buildDefaultSettings(), ...existing };
   }
 

@@ -1,6 +1,5 @@
 import { ActivityLevel, BodyGoal, BodyProfile } from '../models/user.model';
 
-/** Standard activity multipliers applied to BMR to get total daily energy expenditure. */
 export const ACTIVITY_FACTORS: Record<ActivityLevel, number> = {
   sedentary: 1.2,
   light: 1.375,
@@ -8,7 +7,6 @@ export const ACTIVITY_FACTORS: Record<ActivityLevel, number> = {
   active: 1.725,
 };
 
-/** Daily calorie adjustment per goal: a modest surplus for lean gain, a moderate deficit for fat loss. */
 const GOAL_ADJUSTMENT: Record<BodyGoal, number> = {
   lose: -400,
   maintain: 0,
@@ -32,7 +30,6 @@ export interface NutritionTargets {
 
 const roundTo = (value: number, step: number) => Math.round(value / step) * step;
 
-/** Estimates daily targets with the Mifflin–St Jeor equation. Results are a starting point, not a prescription. */
 export function nutritionTargets(body: BodyProfile): NutritionTargets {
   const { sex, age, heightCm, weightKg } = body;
   const bmr = 10 * weightKg + 6.25 * heightCm - 5 * age + (sex === 'male' ? 5 : -161);
@@ -55,7 +52,6 @@ export function nutritionTargets(body: BodyProfile): NutritionTargets {
   };
 }
 
-/** Rejects values outside a plausible adult range before they reach the formula. */
 export function isValidBody(body: Partial<BodyProfile>): body is BodyProfile {
   const inRange = (v: number | undefined, min: number, max: number) => v != null && v >= min && v <= max;
   return (

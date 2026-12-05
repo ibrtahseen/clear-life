@@ -16,9 +16,6 @@ const CHART_COLORS = ['#6366f1', '#22c55e', '#f59e0b', '#ef4444', '#06b6d4', '#a
 @Component({
   selector: 'app-statistics-page',
   imports: [TranslatePipe, MatIconModule, BaseChartDirective, EmptyState],
-  // Only 'bar' charts are used here — registering the full default set (radar,
-  // bubble, scatter, time scales, etc.) via withDefaultRegisterables() pulled a
-  // large chunk of unused chart.js into this page's bundle.
   providers: [
     provideCharts({
       registerables: [BarController, CategoryScale, LinearScale, BarElement, Tooltip],

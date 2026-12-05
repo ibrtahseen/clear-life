@@ -50,7 +50,6 @@ export class StayFocusPage {
     return minutes * 60;
   });
 
-  /** 0 (just started) to 1 (finished) — drives the progress ring. */
   readonly progressFraction = computed(() => {
     const total = this.totalSeconds();
     if (!total) return 0;

@@ -19,7 +19,6 @@ export class UserRepository {
     return this.update({ name });
   }
 
-  /** Merges `changes` into the profile, keeping fields not being changed (e.g. body data). */
   async update(changes: Partial<Omit<UserProfile, 'id' | 'createdAt' | 'updatedAt'>>): Promise<UserProfile> {
     const now = new Date().toISOString();
     const existing = await this.get();

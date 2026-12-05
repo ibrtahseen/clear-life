@@ -29,7 +29,6 @@ type CategoryChoice =
   | { kind: 'preset'; key: PresetCategory; icon: string; color: string; label: string }
   | { kind: 'custom'; id: number; icon: string; color: string; label: string };
 
-/** Icon/color swatches offered only when creating a new custom category. */
 const ICON_PRESETS = [
   'menu_book',
   'mosque',
@@ -96,7 +95,6 @@ export class HabitFormDialog {
   readonly icons = ICON_PRESETS;
   readonly colors = COLOR_PRESETS;
 
-  /** Recomputes on language change so labels don't go stale if the dialog stays open across a live switch. */
   readonly weekDays = computed<{ value: WeekDay; label: string }[]>(() => {
     this.i18n.language();
     return ([0, 1, 2, 3, 4, 5, 6] as WeekDay[]).map((value) => ({
@@ -127,7 +125,7 @@ export class HabitFormDialog {
     })),
   ]);
 
-  readonly selectedChoice = signal<CategoryChoice>(this.presetChoices()[5]); // 'personal' fallback
+  readonly selectedChoice = signal<CategoryChoice>(this.presetChoices()[5]);
   readonly selectedSchedule = signal<WeekDay[]>(this.habitToEdit?.schedule ?? [0, 1, 2, 3, 4, 5, 6]);
   readonly repeatMode = signal<HabitRepeatMode>(this.habitToEdit?.repeatMode ?? 'weekdays');
   readonly intervalDays = signal<number>(this.habitToEdit?.intervalDays ?? MIN_INTERVAL_DAYS);
@@ -220,10 +218,6 @@ export class HabitFormDialog {
     this.intervalDays.update((n) => Math.min(MAX_INTERVAL_DAYS, Math.max(MIN_INTERVAL_DAYS, n + delta)));
   }
 
-  /**
-   * Interval habits count from `intervalStart`. Keep the existing anchor when the rule
-   * didn't change (so editing the title doesn't shift the cycle); otherwise start today.
-   */
   private resolveIntervalStart(): string | null {
     if (this.repeatMode() !== 'interval') return null;
     const prev = this.habitToEdit;

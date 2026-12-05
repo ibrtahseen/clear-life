@@ -3,7 +3,6 @@ import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 
 export interface QuranPageVerse {
-  /** Ayah number within the surah; 0 = the opening Bismillah line. */
   ayah: number;
   text: string;
 }
@@ -18,14 +17,8 @@ interface RawQuranPage {
   verses_by_sura: Record<string, { index: number; text: string }[]>;
 }
 
-/** Surah At-Tawbah is the one surah with no opening Bismillah in the real mushaf. */
 const AT_TAWBAH = 'التوبة';
 
-/**
- * Serves Quran page text from the bundled `assets/data/quran_by_pages.json`
- * (all 604 pages, Uthmani Arabic only) instead of a remote API, so reading a
- * page never depends on network access. Loaded once and cached in memory.
- */
 @Service()
 export class QuranPagesData {
   private readonly http = inject(HttpClient);

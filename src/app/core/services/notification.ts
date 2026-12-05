@@ -102,7 +102,6 @@ export class Notification {
       : this.i18n.instant('notifications.habitReminder', { habit: title });
   }
 
-  /** Public so other features (e.g. Stay Focus) can reuse the same permission-gated notification path. */
   async fire(key: string, kind: NotificationKind, refId: string, body: string): Promise<void> {
     if (this.notifiedKeys.has(key)) return;
     this.notifiedKeys.add(key);

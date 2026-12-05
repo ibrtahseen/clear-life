@@ -4,10 +4,8 @@ export interface MealSlot {
   id: string;
   name: Text;
   time: Text;
-  /** Share of the day's calories and protein given to this meal (each column sums to 1). */
   calorieShare: number;
   proteinShare: number;
-  /** Example meals, written for roughly a 2,700 kcal / 135 g protein day. */
   options: Text[];
 }
 
@@ -90,7 +88,6 @@ export const MEAL_SLOTS: MealSlot[] = [
   },
 ];
 
-/** Protein in common foods, to help hit each meal's protein number. */
 export const PROTEIN_REFERENCE: { food: Text; protein: number }[] = [
   { food: { en: '1 egg', ar: 'بيضة واحدة' }, protein: 6 },
   { food: { en: '100 g chicken breast (cooked)', ar: '100 غ صدر دجاج مطبوخ' }, protein: 31 },

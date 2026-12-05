@@ -15,10 +15,6 @@ export class Prayer {
   private readonly quran = inject(Quran);
   private readonly clock = inject(Clock);
 
-  /**
-   * Today's times, calculated locally. Being a computed of the clock and the saved
-   * settings, it rolls over at midnight and follows location/method changes on its own.
-   */
   readonly schedule = computed<DailyPrayerSchedule | null>(() => {
     const { location, prayerMethod, madhab } = this.settingsStore.settings();
     if (!location) return null;
@@ -51,7 +47,6 @@ export class Prayer {
     return { name: PRAYER_NAMES[0], time: schedule.times[PRAYER_NAMES[0]] };
   });
 
-  /** "Xh Ym" until `nextPrayer`, ticking live off the shared clock. */
   readonly countdownLabel = computed(() => {
     const next = this.nextPrayer();
     return next ? countdownToTime(next.time, this.clock.now()) : '';
@@ -61,7 +56,6 @@ export class Prayer {
     this.todayHistory.set(await this.prayerHistoryRepository.getForDate(todayIso()));
   }
 
-  /** Times for any date, or null without a saved location. */
   scheduleFor(date: IsoDate): DailyPrayerSchedule | null {
     const { location, prayerMethod, madhab } = this.settingsStore.settings();
     if (!location) return null;
@@ -76,10 +70,6 @@ export class Prayer {
     await this.toggleCompletionForDate(todayIso(), prayerName, this.completionMap().get(prayerName) ?? false);
   }
 
-  /**
-   * Marks or unmarks a prayer on any day, past or future, with its Quran pages awarded or
-   * revoked as for today. Today's state is kept in step when `date` is today.
-   */
   async toggleCompletionForDate(date: IsoDate, prayerName: PrayerName, wasCompleted: boolean): Promise<PrayerHistoryEntry> {
     const scheduledTime = this.scheduleFor(date)?.times[prayerName] ?? null;
     const entry = await this.prayerHistoryRepository.setCompletion(date, prayerName, !wasCompleted, scheduledTime);

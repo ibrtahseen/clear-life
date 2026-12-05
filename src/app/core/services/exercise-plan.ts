@@ -29,10 +29,6 @@ export function sessionProgress(blocks: PlanBlock[], doneIds: ReadonlySet<string
   return { done, total: ids.length, percent: ids.length === 0 ? 0 : Math.round((done / ids.length) * 100) };
 }
 
-/**
- * Today's state of the exercise plan, shared by the plan page and the dashboard card:
- * which exercises are ticked off, ticking them, and keeping the linked plan habits in step.
- */
 @Service()
 export class ExercisePlan {
   private readonly exerciseLog = inject(ExerciseLogRepository);
@@ -45,7 +41,6 @@ export class ExercisePlan {
   readonly todayDoneIds = signal<ReadonlySet<string>>(new Set());
   readonly todayProgress = computed(() => sessionProgress(this.todayBlocks(), this.todayDoneIds()));
 
-  /** True once every plan habit exists as an active habit. */
   readonly planHabitsAdded = computed(() => PLAN_HABITS.every((t) => this.linkedHabit(t)));
 
   async init(): Promise<void> {
@@ -65,10 +60,6 @@ export class ExercisePlan {
     await this.toggle(this.todayIso(), exercise, this.todayDoneIds());
   }
 
-  /**
-   * Ticks or unticks an exercise on any day, past or future. `before` is that day's current
-   * done ids; the updated set is returned (and mirrored into today's state when it's today).
-   */
   async toggle(date: IsoDate, exercise: PlanExercise, before: ReadonlySet<string>): Promise<Set<string>> {
     const after = new Set(before);
     const completed = !before.has(exercise.id);
@@ -81,7 +72,6 @@ export class ExercisePlan {
     return after;
   }
 
-  /** Creates the plan habits the user doesn't have yet, titled in the current language. */
   async addPlanHabits(): Promise<void> {
     for (const template of PLAN_HABITS) {
       if (this.linkedHabit(template)) continue;
@@ -98,7 +88,6 @@ export class ExercisePlan {
     }
   }
 
-  /** A plan habit is matched by title in either language, so switching language doesn't duplicate it. */
   private linkedHabit(template: PlanHabitTemplate): HabitModel | undefined {
     return this.habitService
       .activeHabits()
@@ -110,10 +99,6 @@ export class ExercisePlan {
       );
   }
 
-  /**
-   * Ticks a plan habit on `date` when the last exercise of its blocks that day is done, and
-   * unticks it when that full set is broken again. A habit ticked by hand is left alone otherwise.
-   */
   private async syncHabits(date: IsoDate, before: ReadonlySet<string>, after: ReadonlySet<string>): Promise<void> {
     const isToday = date === this.todayIso();
     const dayBlocks = blocksForDay(dayjs(date).day() as WeekDay);

@@ -12,11 +12,9 @@ import { IsoDate } from '../../../core/models/common.model';
 import { InlineMessage } from '../../../shared/components/inline-message/inline-message';
 
 export interface QuranReaderDialogData {
-  /** Explicit page numbers (not a numeric range) so a 604 → 1 wrap-around stays correct. */
   pages: number[];
   prayerName: PrayerName;
   alreadyCompleted: boolean;
-  /** The day the prayer is marked on; today when left out. */
   date?: IsoDate;
 }
 

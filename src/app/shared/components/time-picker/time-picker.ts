@@ -15,7 +15,6 @@ const MINUTES = Array.from({ length: 12 }, (_, i) => i * 5);
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TimePicker {
-  /** 24-hour "HH:mm" string, or null when no time is set. */
   readonly value = model<string | null>(null);
 
   readonly hours = HOURS;
@@ -37,11 +36,6 @@ export class TimePicker {
     return h12 === 0 ? 12 : h12;
   });
 
-  /**
-   * Snapped to the nearest 5-minute option offered by the picker — stored
-   * times that aren't on a 5-minute mark (legacy/imported data) would
-   * otherwise silently mismatch every `<option>` and show as blank.
-   */
   readonly minute = computed(() => {
     const m = this.parsed()?.m ?? 0;
     return Math.round(m / 5) * 5 % 60;
@@ -61,7 +55,6 @@ export class TimePicker {
     this.commit(this.hour12(), this.minute(), period);
   }
 
-  /** Turns on a reminder with a sensible default time, starting from "no reminder". */
   enable(): void {
     if (this.value()) return;
     this.value.set('09:00');

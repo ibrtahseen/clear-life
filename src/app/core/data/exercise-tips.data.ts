@@ -6,13 +6,11 @@ export interface TipSection {
   title: Text;
   intro?: Text;
   items: Text[];
-  /** Shown after the items, e.g. a closing caveat. */
   footer?: Text;
 }
 
 const t = (en: string, ar: string): Text => ({ en, ar });
 
-/** General training and lifestyle advice shown in the plan's "Tips" tab. */
 export const EXERCISE_TIPS: TipSection[] = [
   {
     id: 'gym',

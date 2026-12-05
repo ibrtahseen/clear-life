@@ -84,11 +84,6 @@ export class DashboardPage {
     return this.prayerCompletionMap().get(name) ?? false;
   }
 
-  /**
-   * Marking a prayer done from the dashboard opens the Quran reader first —
-   * completion (and the page award) happens when the user finishes reading.
-   * Un-marking an already-completed prayer just un-marks it directly.
-   */
   async togglePrayer(name: PrayerName): Promise<void> {
     if (this.isPrayerCompleted(name)) {
       await this.prayerService.toggleCompletion(name);

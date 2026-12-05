@@ -9,7 +9,6 @@ export function todayIso(): IsoDate {
   return toIsoDate();
 }
 
-/** Start of the week (as an ISO date) containing `date`, given a configurable first day of week. */
 export function startOfWeek(date: Dayjs | Date, firstDayOfWeek: WeekDay): Dayjs {
   const d = dayjs(date);
   const diff = (d.day() - firstDayOfWeek + 7) % 7;
@@ -36,30 +35,25 @@ export function formatTime(isoTimeOrHHmm: string): string {
   return parsed.format('h:mm A');
 }
 
-/** Minutes since midnight for a "HH:mm" time string. */
 export function parseHHmmToMinutes(time: string): number {
   const [h, m] = time.split(':').map(Number);
   return h * 60 + m;
 }
 
-/** Minutes since midnight for a Date's local time. */
 export function minutesSinceMidnight(date: Date): number {
   return date.getHours() * 60 + date.getMinutes();
 }
 
-/** "Xh Ym" (or "Ym" alone) for a duration given in whole minutes. */
 function formatHoursMinutes(totalMinutes: number): string {
   const hours = Math.floor(totalMinutes / 60);
   const minutes = totalMinutes % 60;
   return hours > 0 ? `${hours}h ${minutes}m` : `${minutes}m`;
 }
 
-/** "Xh Ym" (or "Ym" alone) for an elapsed duration given in seconds. */
 export function formatDuration(totalSeconds: number): string {
   return formatHoursMinutes(Math.round(totalSeconds / 60));
 }
 
-/** "Xh Ym" (or "Ym" alone) until the next occurrence of a "HH:mm" time, relative to `now`. */
 export function countdownToTime(time: string, now: number): string {
   const [h, m] = time.split(':').map(Number);
   const target = new Date(now);

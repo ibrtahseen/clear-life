@@ -9,7 +9,6 @@
   gap: 0.25rem;
   margin-bottom: 0.4rem;
 
-  // Chevrons point the reading direction in RTL.
   :host-context([dir='rtl']) & mat-icon {
     transform: scaleX(-1);
   }

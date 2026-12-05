@@ -7,7 +7,6 @@ export interface PrayerCalculationOptions {
   madhab: Madhab;
 }
 
-/** Shia Ithna-Ashari (Leva Institute, Qom): Fajr 16°, Isha 14°, Maghrib 4° below the horizon. */
 function jafariParameters(): CalculationParameters {
   return new CalculationParameters('Other', 16, 14, 0, 4);
 }
@@ -18,7 +17,6 @@ function calculationParameters({ method, madhab }: PrayerCalculationOptions): Ca
   return params;
 }
 
-/** Prayer times computed on-device with the `adhan` library — no network, any date. */
 export function calculatePrayerTimes(
   location: GeoLocation,
   date: IsoDate,
@@ -39,12 +37,11 @@ export function calculatePrayerTimes(
   return result;
 }
 
-/** "HH:mm" in the location's own time zone (manual city), else the device's (GPS). */
 function timeFormatter(timeZone?: string): Intl.DateTimeFormat {
   const options: Intl.DateTimeFormatOptions = { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' };
   try {
     return new Intl.DateTimeFormat('en-GB', { ...options, timeZone: timeZone || undefined });
   } catch {
-    return new Intl.DateTimeFormat('en-GB', options); // unknown zone id
+    return new Intl.DateTimeFormat('en-GB', options);
   }
 }
