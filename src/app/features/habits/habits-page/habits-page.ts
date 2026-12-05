@@ -1,5 +1,4 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import dayjs from 'dayjs';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -11,11 +10,11 @@ import { Habit as HabitService } from '../../../core/services/habit';
 import { Category as CategoryService } from '../../../core/services/category';
 import { Habit as HabitModel, HabitHistoryEntry, everyNDaysKey, isHabitDueOn } from '../../../core/models/habit.model';
 import { IsoDate } from '../../../core/models/common.model';
-import { SettingsStore } from '../../../core/services/settings-store';
 import { Clock } from '../../../core/services/clock';
-import { formatTime, isoRange, startOfWeek, toIsoDate } from '../../../core/utils/date.util';
+import { formatTime, toIsoDate } from '../../../core/utils/date.util';
 import { Confirm } from '../../../shared/services/confirm';
 import { EmptyState } from '../../../shared/components/empty-state/empty-state';
+import { DayStrip } from '../../../shared/components/day-strip/day-strip';
 import { HabitFormDialog, HabitFormDialogData } from '../habit-form-dialog/habit-form-dialog';
 import { ArchivedHabitsDialog } from '../archived-habits-dialog/archived-habits-dialog';
 
@@ -24,7 +23,7 @@ const SWIPE_ARCHIVE_THRESHOLD = 90;
 
 @Component({
   selector: 'app-habits-page',
-  imports: [TranslatePipe, MatButtonModule, MatIconModule, MatBadgeModule, DragDropModule, EmptyState],
+  imports: [TranslatePipe, MatButtonModule, MatIconModule, MatBadgeModule, DragDropModule, EmptyState, DayStrip],
   templateUrl: './habits-page.html',
   styleUrl: './habits-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -32,7 +31,6 @@ const SWIPE_ARCHIVE_THRESHOLD = 90;
 export class HabitsPage {
   private readonly habitService = inject(HabitService);
   private readonly categoryService = inject(CategoryService);
-  private readonly settingsStore = inject(SettingsStore);
   private readonly confirm = inject(Confirm);
   private readonly dialog = inject(MatDialog);
   private readonly translate = inject(TranslateService);
@@ -52,14 +50,6 @@ export class HabitsPage {
   private readonly swipeDeltaX = signal(0);
   private swipePointerId: number | null = null;
   private swipeStartX = 0;
-
-  readonly weekDates = computed<IsoDate[]>(() => {
-    const firstDayOfWeek = this.settingsStore.settings().firstDayOfWeek;
-    const start = startOfWeek(new Date(), firstDayOfWeek);
-    return isoRange(start, start.add(6, 'day'));
-  });
-
-  readonly isSelectedToday = computed(() => this.selectedDate() === this.todayIsoDate());
 
   private readonly selectedCompletionMap = computed(() => {
     const map = new Map<number, boolean>();
@@ -93,7 +83,8 @@ export class HabitsPage {
   }
 
   private async loadHistory(date: IsoDate): Promise<void> {
-    this.selectedHistory.set(await this.habitService.historyForDate(date));
+    const history = await this.habitService.historyForDate(date);
+    if (date === this.selectedDate()) this.selectedHistory.set(history);
   }
 
   selectDay(date: IsoDate): void {
@@ -106,23 +97,17 @@ export class HabitsPage {
     this.reorderMode.update((on) => !on);
   }
 
-  weekdayLabel(date: IsoDate): string {
-    return this.translate.instant(`habits.weekdayShort.${dayjs(date).day()}`);
-  }
-
-  dayNumber(date: IsoDate): number {
-    return dayjs(date).date();
-  }
-
   isCompletedSelected(habit: HabitModel): boolean {
     return habit.id != null ? (this.selectedCompletionMap().get(habit.id) ?? false) : false;
   }
 
-  /** Completion can only be toggled for today — past/future days are view-only. */
+  /** Completion can be toggled on any day — past days to catch up, future ones to log ahead. */
   async toggle(habit: HabitModel): Promise<void> {
-    if (!habit.id || !this.isSelectedToday()) return;
+    if (!habit.id) return;
+    const date = this.selectedDate();
     const wasCompleted = this.selectedCompletionMap().get(habit.id) ?? false;
-    const entry = await this.habitService.toggleForDate(habit.id, this.selectedDate(), wasCompleted);
+    const entry = await this.habitService.toggleForDate(habit.id, date, wasCompleted);
+    if (date !== this.selectedDate()) return;
     const updated = this.selectedHistory().filter((e) => e.habitId !== habit.id);
     updated.push(entry);
     this.selectedHistory.set(updated);

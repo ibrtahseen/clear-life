@@ -8,6 +8,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { QuranPagesData, QuranPageSurahBlock } from '../../../core/services/quran-pages-data';
 import { Prayer as PrayerService } from '../../../core/services/prayer';
 import { PrayerName } from '../../../core/models/prayer.model';
+import { IsoDate } from '../../../core/models/common.model';
 import { InlineMessage } from '../../../shared/components/inline-message/inline-message';
 
 export interface QuranReaderDialogData {
@@ -15,6 +16,8 @@ export interface QuranReaderDialogData {
   pages: number[];
   prayerName: PrayerName;
   alreadyCompleted: boolean;
+  /** The day the prayer is marked on; today when left out. */
+  date?: IsoDate;
 }
 
 @Component({
@@ -86,7 +89,11 @@ export class QuranReaderDialog {
     this.marking.set(true);
     try {
       if (!this.data.alreadyCompleted) {
-        await this.prayerService.toggleCompletion(this.data.prayerName);
+        if (this.data.date) {
+          await this.prayerService.toggleCompletionForDate(this.data.date, this.data.prayerName, false);
+        } else {
+          await this.prayerService.toggleCompletion(this.data.prayerName);
+        }
       }
       this.dialogRef.close(true);
     } finally {

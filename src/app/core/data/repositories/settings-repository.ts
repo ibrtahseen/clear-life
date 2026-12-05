@@ -16,6 +16,7 @@ export function buildDefaultSettings(): AppSettings {
     madhab: 'shafi',
     notifications: { ...DEFAULT_NOTIFICATION_SETTINGS },
     quranPagePerPry: 1,
+    planStartDate: null,
     updatedAt: new Date().toISOString(),
   };
 }

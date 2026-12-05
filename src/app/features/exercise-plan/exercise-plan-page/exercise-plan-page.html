@@ -27,25 +27,64 @@
     }
   </div>
 
-  @if (view() === 'guide') {
-    <iframe class="plan__frame" [src]="guideUrl()" [title]="'exercisePlan.title' | translate"></iframe>
-  } @else if (view() === 'nutrition') {
+  @if (view() === 'nutrition') {
     <app-nutrition-plan />
   } @else {
-    <div class="plan__day-strip">
-      @for (date of weekDates(); track date) {
-        <button
-          type="button"
-          class="plan__day-btn"
-          [class.plan__day-btn--active]="selectedDate() === date"
-          [class.plan__day-btn--today]="date === todayIsoDate()"
-          (click)="selectDay(date)"
-        >
-          <span class="plan__day-name">{{ weekdayLabel(date) }}</span>
-          <span class="plan__day-num">{{ dayNumber(date) }}</span>
-        </button>
-      }
+    <app-day-strip [selected]="selectedDate()" [today]="todayIsoDate()" (selectedChange)="selectDay($event)" />
+
+    <div class="plan__day-info">
+      <h2>{{ tx(dayInfo().title) }}</h2>
+      <p>{{ tx(dayInfo().focus) }}</p>
     </div>
+
+    <section class="plan__phase">
+      <div class="plan__phase-head">
+        <button
+          mat-icon-button
+          type="button"
+          [disabled]="week() <= 1"
+          [attr.aria-label]="'exercisePlan.weekBack' | translate"
+          (click)="shiftWeek(-1)"
+        >
+          <mat-icon>chevron_left</mat-icon>
+        </button>
+        <div class="plan__phase-title">
+          <strong>
+            {{
+              (week() <= planWeeks ? 'exercisePlan.weekOf' : 'exercisePlan.weekBeyond')
+                | translate: { week: week(), total: planWeeks }
+            }}
+          </strong>
+          <span>
+            {{ 'exercisePlan.phaseSummary' | translate: { sets: tx(phase().sets), rir: phase().rir } }}
+          </span>
+        </div>
+        <button
+          mat-icon-button
+          type="button"
+          [attr.aria-label]="'exercisePlan.weekForward' | translate"
+          (click)="shiftWeek(1)"
+        >
+          <mat-icon>chevron_right</mat-icon>
+        </button>
+      </div>
+      <p class="plan__phase-note">{{ tx(phase().note) }}</p>
+      <p class="plan__hint">{{ 'exercisePlan.progressionHint' | translate }}</p>
+    </section>
+
+    <details class="plan__rules">
+      <summary><mat-icon>gpp_maybe</mat-icon>{{ 'exercisePlan.rulesTitle' | translate }}</summary>
+      <p>{{ tx(intro) }}</p>
+      <ul>
+        @for (rule of rules; track $index) {
+          <li>{{ tx(rule) }}</li>
+        }
+      </ul>
+      <button mat-button type="button" (click)="restartPlan()">
+        <mat-icon>restart_alt</mat-icon>
+        {{ 'exercisePlan.restart' | translate }}
+      </button>
+    </details>
 
     @if (blocks().length === 0) {
       <div class="plan__rest-day">
@@ -66,21 +105,20 @@
           }
         </div>
         <div class="plan__progress-bar"><span [style.width.%]="progress().percent"></span></div>
-        @if (!isSelectedToday()) {
-          <p class="plan__hint">{{ 'exercisePlan.viewOnly' | translate }}</p>
-        }
       </div>
 
       @for (block of blocks(); track block.id) {
         <section class="plan__block">
           <h2><mat-icon>{{ block.icon }}</mat-icon>{{ tx(block.title) }}</h2>
+          @if (block.note) {
+            <p class="plan__block-note">{{ tx(block.note) }}</p>
+          }
 
           @for (exercise of block.exercises; track exercise.id) {
             <article class="plan__exercise" [class.plan__exercise--done]="isDone(exercise)">
               <button
                 type="button"
                 class="plan__check"
-                [disabled]="!isSelectedToday()"
                 [attr.aria-pressed]="isDone(exercise)"
                 [attr.aria-label]="'exercisePlan.markDone' | translate"
                 (click)="toggle(exercise)"
@@ -92,7 +130,7 @@
 
               <div class="plan__exercise-body">
                 <h3>{{ tx(exercise.name) }}</h3>
-                <p class="plan__dose">{{ tx(exercise.dose) }}</p>
+                <p class="plan__dose">{{ dose(exercise) }}</p>
 
                 @if (exercise.steps) {
                   <details>

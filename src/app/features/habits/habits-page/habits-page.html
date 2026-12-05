@@ -33,20 +33,7 @@
     </div>
   </header>
 
-  <div class="habits__day-strip">
-    @for (date of weekDates(); track date) {
-      <button
-        type="button"
-        class="habits__day-btn"
-        [class.habits__day-btn--active]="selectedDate() === date"
-        [class.habits__day-btn--today]="date === todayIsoDate()"
-        (click)="selectDay(date)"
-      >
-        <span class="habits__day-btn-name">{{ weekdayLabel(date) }}</span>
-        <span class="habits__day-btn-num">{{ dayNumber(date) }}</span>
-      </button>
-    }
-  </div>
+  <app-day-strip [selected]="selectedDate()" [today]="todayIsoDate()" (selectedChange)="selectDay($event)" />
 
   @if (displayedHabits().length === 0) {
     <app-empty-state variant="spacious">{{ 'habits.empty' | translate }}</app-empty-state>
@@ -116,8 +103,7 @@
                   type="button"
                   class="habits__toggle"
                   [class.habits__toggle--done]="isCompletedSelected(habit)"
-                  [disabled]="!isSelectedToday()"
-                  [attr.aria-label]="'habits.toggleToday' | translate"
+                  [attr.aria-label]="'habits.toggleDay' | translate"
                   (click)="toggle(habit)"
                 >
                   @if (isCompletedSelected(habit)) {

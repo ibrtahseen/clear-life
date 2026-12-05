@@ -17,368 +17,453 @@ export interface PlanExercise {
   video: string;
   /** Suggested rest between sets (gym lifts only). */
   restSeconds?: number;
+  /** Gym exercises: the per-set target; the sets and RIR come from the current progression phase. */
+  perSet?: Text;
 }
 
 export interface PlanBlock {
   id: string;
   title: Text;
   icon: string;
+  /** Short guidance shown under the block title. */
+  note?: Text;
   exercises: PlanExercise[];
 }
-
-const GYM_SETS: Text = { en: '2 sets (3 after 2–3 weeks)', ar: 'مجموعتان (ثم 3 بعد 2–3 أسابيع)' };
-const gymDose = (en: string, ar: string): Text => ({ en: `${GYM_SETS.en} × ${en}`, ar: `${GYM_SETS.ar} × ${ar}` });
 
 const COMPOUND_REST = 120;
 const ISOLATION_REST = 75;
 
-// ---------------------------------------------------------------- home exercises
+const t = (en: string, ar: string): Text => ({ en, ar });
+const sameText = (value: string): Text => ({ en: value, ar: value });
 
-const chinNod: PlanExercise = {
-  id: 'chin-nod',
-  name: { en: 'Lying deep neck flexor (chin nod)', ar: 'إيماءة الذقن مستلقيًا (العضلات العميقة للرقبة)' },
-  dose: { en: '2 × 8–10, hold 5 s', ar: '2 × 8–10، ثبّت 5 ثوانٍ' },
+// ---------------------------------------------------------------- 8-week progression
+
+export interface ProgressionPhase {
+  /** First and last week of the phase; the last phase has no end and holds from then on. */
+  fromWeek: number;
+  toWeek: number | null;
+  sets: Text;
+  rir: string;
+  note: Text;
+}
+
+/** Gym progression. Only gym exercises (those with `perSet`) follow it; home rehab doses stay fixed. */
+export const PROGRESSION: ProgressionPhase[] = [
+  {
+    fromWeek: 1,
+    toWeek: 2,
+    sets: t('2', '2'),
+    rir: '3–4',
+    note: t('Initial return phase: 2 sets per exercise. Don’t train to failure.', 'مرحلة العودة الأولية: مجموعتان لكل تمرين. لا تصل للفشل العضلي.'),
+  },
+  {
+    fromWeek: 3,
+    toWeek: 4,
+    sets: t('2–3', '2–3'),
+    rir: '2–3',
+    note: t('Add a third set where it feels good.', 'أضف مجموعة ثالثة حيث يكون ذلك مريحًا.'),
+  },
+  { fromWeek: 5, toWeek: 6, sets: t('3', '3'), rir: '2', note: t('3 sets per exercise.', '3 مجموعات لكل تمرين.') },
+  {
+    fromWeek: 7,
+    toWeek: null,
+    sets: t('3 as needed', '3 حسب الحاجة'),
+    rir: '1–3',
+    note: t('3 sets as needed.', '3 مجموعات حسب الحاجة.'),
+  },
+];
+
+export const PLAN_WEEKS = 8;
+
+export function phaseForWeek(week: number): ProgressionPhase {
+  return PROGRESSION.find((p) => week >= p.fromWeek && (p.toWeek === null || week <= p.toWeek)) ?? PROGRESSION[0];
+}
+
+function doseForPhase(perSet: Text, phase: ProgressionPhase): Text {
+  return t(`${phase.sets.en} × ${perSet.en} · RIR ${phase.rir}`, `${phase.sets.ar} × ${perSet.ar} · RIR ${phase.rir}`);
+}
+
+/** The dose to show for the given week: gym exercises follow the progression, the rest is fixed. */
+export function doseForWeek(exercise: PlanExercise, week: number): Text {
+  return exercise.perSet ? doseForPhase(exercise.perSet, phaseForWeek(week)) : exercise.dose;
+}
+
+// ---------------------------------------------------------------- neck & upper-back rehab
+
+const chinTuck: PlanExercise = {
+  id: 'chin-tuck',
+  name: sameText('Chin Tuck'),
+  dose: t('2 × 10', '2 × 10'),
   steps: [
-    { en: 'Lie on your back, knees bent; a thin towel under the head is fine.', ar: 'استلقِ على ظهرك والركبتان مثنيتان، ويمكنك وضع منشفة رقيقة تحت الرأس.' },
-    { en: 'Make a very small “yes” nod without lifting the head.', ar: 'أومئ بالرأس كأنك تقول «نعم» بحركة صغيرة جدًا دون رفع الرأس.' },
-    { en: 'Hold with only 20–30% effort; don’t clench the jaw.', ar: 'ثبّت بجهد خفيف (20–30%) ولا تشدّ بالفك.' },
+    t('Sit or stand tall, eyes level.', 'اجلس أو قف مستقيمًا والنظر للأمام.'),
+    t('Glide the chin straight back (a “double chin”) without tilting the head.', 'اسحب الذقن للخلف بشكل مستقيم (كأنك تصنع ذقنًا مزدوجة) دون إمالة الرأس.'),
+    t('Hold briefly, then relax.', 'ثبّت قليلًا ثم أرخِ.'),
   ],
-  tip: { en: 'Skull-base pain, headache or dizziness → stop and get checked.', ar: 'إن زاد الألم أسفل الجمجمة أو ظهر صداع أو دوخة فأوقفه واطلب تقييمًا.' },
-  video: 'Supine deep neck flexor chin nod',
+  tip: t('Gentle effort; no pain at the base of the skull.', 'جهد خفيف، ودون ألم أسفل الجمجمة.'),
+  video: 'Chin tuck',
+};
+
+const deepNeckFlexor: PlanExercise = {
+  // Id kept from the earlier plan so logged history stays linked.
+  id: 'chin-nod',
+  name: sameText('Deep Neck Flexor Activation'),
+  dose: t('2 × 8', '2 × 8'),
+  steps: [
+    t('Lie on your back, knees bent; a thin towel under the head is fine.', 'استلقِ على ظهرك والركبتان مثنيتان، ويمكنك وضع منشفة رقيقة تحت الرأس.'),
+    t('Make a very small “yes” nod without lifting the head.', 'أومئ بالرأس كأنك تقول «نعم» بحركة صغيرة جدًا دون رفع الرأس.'),
+    t('Hold with only 20–30% effort; don’t clench the jaw.', 'ثبّت بجهد خفيف (20–30%) ولا تشدّ بالفك.'),
+  ],
+  tip: t('Headache or dizziness → stop and get checked.', 'إن ظهر صداع أو دوخة فأوقفه واطلب تقييمًا.'),
+  video: 'Supine deep neck flexor activation',
 };
 
 const neckIsometrics: PlanExercise = {
   id: 'neck-isometrics',
-  name: { en: 'Neck isometrics', ar: 'مقاومة الرقبة الثابتة' },
-  dose: { en: '5 × 5 s each direction, very light', ar: '5 × 5 ثوانٍ لكل اتجاه، بمقاومة خفيفة جدًا' },
+  name: sameText('Neck Isometric'),
+  dose: t('3 × 5 s each direction — front, right, left', '3 × 5 ثوانٍ لكل اتجاه — أمام ويمين ويسار'),
   steps: [
-    { en: 'Palm on the forehead; press gently with no actual movement.', ar: 'ضع كفّك على الجبهة وادفع برفق دون أي حركة فعلية.' },
-    { en: 'Repeat at the side of the head, then behind it if comfortable.', ar: 'كرر على الجانب ثم خلف الرأس إن كان مريحًا.' },
+    t('Palm on the forehead; press gently with no actual movement.', 'ضع كفّك على الجبهة وادفع برفق دون أي حركة فعلية.'),
+    t('Repeat on the right and left side of the head.', 'كرر على الجانب الأيمن ثم الأيسر من الرأس.'),
   ],
-  tip: { en: 'Effort ≈ 20–30%. Never push into pain; keep breathing.', ar: 'الجهد 20–30%. لا تدفع حتى الألم ولا تحبس النفس.' },
+  tip: t('Don’t add resistance backwards if it provokes your pain.', 'لا تضف مقاومة للخلف إذا كانت تثير ألمك.'),
   video: 'Neck isometrics',
 };
 
-const proneYT: PlanExercise = {
-  id: 'prone-y-t',
-  name: { en: 'Prone Y–T raises', ar: 'رفعات Y و T على البطن' },
-  dose: { en: '2 × 8 each shape, no weights', ar: '2 × 8 لكل شكل، بلا أوزان' },
+const wallSlides: PlanExercise = {
+  id: 'wall-slides',
+  name: sameText('Wall Slides'),
+  dose: t('2 × 10', '2 × 10'),
   steps: [
-    { en: 'Lie face-down, forehead on a folded towel, neck neutral.', ar: 'استلقِ على بطنك والجبهة على منشفة مطوية والرقبة محايدة.' },
-    { en: 'Lift the arms into a “Y” from the shoulder blades; hold 1 s.', ar: 'ارفع الذراعين على شكل Y بحركة من لوحي الكتف وثبّت ثانية.' },
-    { en: 'Repeat sideways as a “T”.', ar: 'كرر على شكل T للجانبين.' },
+    t('Forearms on the wall, elbows at shoulder height.', 'الساعدان على الجدار والمرفقان بمستوى الكتفين.'),
+    t('Slide the arms up while the shoulder blades move around the ribs, then lower.', 'انزلق بالذراعين للأعلى مع حركة لوحي الكتف حول القفص الصدري ثم انزل.'),
   ],
-  tip: { en: 'Don’t lift the head or arch the lower back.', ar: 'لا ترفع الرأس ولا تُقوّس أسفل الظهر.' },
-  video: 'Prone Y T raises',
+  tip: t('Don’t shrug toward the ears.', 'لا ترفع الكتفين نحو الأذنين.'),
+  video: 'Wall slides',
 };
 
-const thoracicExtension: PlanExercise = {
-  // Id kept from the earlier foam-roller version so logged history stays linked.
-  id: 'thoracic-extension',
-  name: { en: 'Chair thoracic extension', ar: 'تمدد الصدر الأوسط على الكرسي' },
-  dose: { en: '8–10 slow reps · also great as a desk break', ar: '8–10 تكرارات بطيئة · مناسب أيضًا كاستراحة على المكتب' },
-  steps: [
-    {
-      en: 'Sit tall on a chair whose backrest reaches just below your shoulder blades, feet flat.',
-      ar: 'اجلس مستقيمًا على كرسي يصل مسنده إلى أسفل لوحي الكتف تقريبًا، والقدمان على الأرض.',
-    },
-    {
-      en: 'Hands behind the head, elbows forward; lean back over the backrest as you exhale, then return.',
-      ar: 'ضع يديك خلف رأسك والمرفقان للأمام، ومِل للخلف فوق المسند مع الزفير ثم عُد.',
-    },
-    {
-      en: 'No suitable chair? Lie over a tightly rolled towel placed across the upper back.',
-      ar: 'لا يوجد كرسي مناسب؟ استلقِ فوق منشفة ملفوفة بإحكام موضوعة عرضيًا خلف أعلى الظهر.',
-    },
-  ],
-  tip: {
-    en: 'Movement comes from the mid-back; keep the head supported and don’t arch the lower back.',
-    ar: 'الحركة من منتصف الظهر؛ أبقِ الرأس مسنودًا ولا تُقوّس أسفل الظهر.',
-  },
-  video: 'Chair thoracic extension',
-};
-
-const wallAngel: PlanExercise = {
+const wallAngels: PlanExercise = {
   id: 'wall-angel',
-  name: { en: 'Wall angel', ar: 'ملاك الجدار' },
-  dose: { en: '2 × 10 slow reps', ar: '2 × 10 تكرارات بطيئة' },
+  name: sameText('Wall Angels'),
+  dose: t('2 × 10', '2 × 10'),
   steps: [
-    { en: 'Back and head near the wall, arms in a “W”.', ar: 'الظهر والرأس قرب الجدار والذراعان على شكل W.' },
-    { en: 'Slide the arms up while keeping contact, then lower.', ar: 'انزلق بالذراعين للأعلى مع بقاء التلامس ثم انزل.' },
+    t('Back near the wall, arms in a “W”.', 'الظهر قرب الجدار والذراعان على شكل W.'),
+    t('Slide the arms up while keeping contact, then lower.', 'انزلق بالذراعين للأعلى مع بقاء التلامس ثم انزل.'),
   ],
-  tip: { en: 'Don’t arch the lower back to reach higher.', ar: 'لا تُقوّس أسفل الظهر لتصل أعلى.' },
+  tip: t('Don’t force the head back to the wall or arch the lower back.', 'لا تُجبر الرأس على لمس الجدار ولا تُقوّس أسفل الظهر.'),
   video: 'Wall angel',
 };
 
-const clamshell: PlanExercise = {
-  id: 'clamshell',
-  name: { en: 'Clamshell', ar: 'المحار (تقوية الورك الجانبي)' },
-  dose: { en: '2 × 15 each side', ar: '2 × 15 لكل جهة' },
+const bandPullApart: PlanExercise = {
+  id: 'band-pull-apart',
+  name: sameText('Band Pull Apart'),
+  dose: t('2 × 15', '2 × 15'),
   steps: [
-    { en: 'Lie on your side, knees bent, feet together.', ar: 'استلقِ على جانبك والركبتان مثنيتان والقدمان متلامستان.' },
-    { en: 'Open the top knee without rolling the pelvis back; lower slowly.', ar: 'افتح الركبة العليا دون أن يدور الحوض للخلف ثم أنزلها ببطء.' },
+    t('Hold a light band at shoulder height, arms straight.', 'أمسك شريطًا خفيفًا بمستوى الكتفين والذراعان ممدودتان.'),
+    t('Pull the band apart by squeezing the shoulder blades, then return slowly.', 'افتح الشريط بضم لوحي الكتف ثم ارجع ببطء.'),
   ],
-  tip: { en: 'Feel it at the side of the glute, not the lower back.', ar: 'الشعور في جانب المؤخرة وليس في أسفل الظهر.' },
-  video: 'Clamshell',
+  tip: t('Ribs down, neck relaxed.', 'الأضلاع للأسفل والرقبة مسترخية.'),
+  video: 'Band pull apart',
 };
 
-const adductorRockBack: PlanExercise = {
-  id: 'adductor-rock-back',
-  name: { en: 'Adductor rock-back', ar: 'هزّ الحوض للخلف (الفخذ الداخلي)' },
-  dose: { en: '2 × 10 each side, slowly', ar: '2 × 10 لكل جهة، ببطء' },
+const thoracicExtension: PlanExercise = {
+  id: 'thoracic-extension',
+  name: sameText('Thoracic Extension'),
+  dose: t('8 reps', '8 تكرارات'),
   steps: [
-    { en: 'On hands and knees, extend one leg out to the side.', ar: 'على اليدين والركبتين، مدّ إحدى الرجلين إلى الجانب.' },
-    { en: 'Shift the hips back to a light inner-thigh stretch, then return.', ar: 'حرّك الحوض للخلف حتى شدّ خفيف في الفخذ الداخلي ثم ارجع.' },
+    t('Sit tall on a chair whose backrest reaches just below your shoulder blades.', 'اجلس مستقيمًا على كرسي يصل مسنده إلى أسفل لوحي الكتف تقريبًا.'),
+    t('Hands behind the head, elbows forward; lean back over the backrest as you exhale, then return.', 'ضع يديك خلف رأسك والمرفقان للأمام، ومِل للخلف فوق المسند مع الزفير ثم عُد.'),
   ],
-  tip: { en: 'Deep hip or groin pain → stop.', ar: 'إن ظهر ألم عميق في الورك أو المغبن فأوقفه.' },
-  video: 'Adductor rock back',
+  tip: t('Movement comes from the mid-back; keep the head supported.', 'الحركة من منتصف الظهر؛ أبقِ الرأس مسنودًا.'),
+  video: 'Chair thoracic extension',
 };
 
-const hipAbduction: PlanExercise = {
-  // Id kept from the earlier band version so logged history stays linked.
-  id: 'hip-abduction',
-  name: { en: 'Side-lying hip abduction + pillow squeeze', ar: 'رفع الرجل جانبًا + ضغط الوسادة بين الركبتين' },
-  dose: {
-    en: 'Abduction 2 × 12 each side · squeeze 2 × 8, hold 5 s, if pain-free',
-    ar: 'رفع 2 × 12 لكل جهة · ضغط 2 × 8، ثبّت 5 ثوانٍ، إن لم يؤلم',
-  },
+const openBook: PlanExercise = {
+  id: 'open-book',
+  name: sameText('Thoracic Rotation (Open Book)'),
+  dose: t('2 × 8 each side', '2 × 8 لكل جهة'),
   steps: [
-    {
-      en: 'Lying on your side, lift the top leg a little and lower slowly.',
-      ar: 'على جانبك، ارفع الرجل العليا قليلًا ثم أنزلها ببطء.',
-    },
-    {
-      en: 'Squeeze: on your back, knees bent, a folded pillow between the knees; squeeze gently (30–50%) for 5 s, then relax.',
-      ar: 'الضغط: على ظهرك والركبتان مثنيتان ووسادة مطوية بينهما؛ اضغطها برفق (30–50%) لمدة 5 ثوانٍ ثم أرخِ.',
-    },
+    t('Lie on your side, knees bent, arms straight in front.', 'استلقِ على جانبك والركبتان مثنيتان والذراعان ممدودتان أمامك.'),
+    t('Open the top arm across to the other side, following it with the chest, then return.', 'افتح الذراع العليا للجهة الأخرى مع دوران الصدر ثم ارجع.'),
   ],
-  tip: {
-    en: 'Skip the squeeze if it provokes inner-thigh or groin pain.',
-    ar: 'استبعد الضغط إن أثار ألم باطن الفخذ أو المغبن.',
-  },
-  video: 'Side lying hip abduction',
+  tip: t('Keep the knees together; let the head rest on a pillow.', 'أبقِ الركبتين معًا والرأس على وسادة.'),
+  video: 'Open book thoracic rotation',
 };
 
-const hipFlexorStretch: PlanExercise = {
-  id: 'hip-flexor-stretch',
-  name: { en: 'Half-kneeling hip flexor stretch', ar: 'تمدد محرك الورك (نصف الركوع)' },
-  dose: { en: '2 × 30–45 s each side', ar: '2 × 30–45 ثانية لكل جهة' },
+const bandExternalRotation: PlanExercise = {
+  id: 'band-external-rotation',
+  name: sameText('Band External Rotation'),
+  dose: t('2 × 12 each arm', '2 × 12 لكل ذراع'),
   steps: [
-    { en: 'Kneel on one knee (pad underneath), other foot in front.', ar: 'اركع على ركبة واحدة (على وسادة) والقدم الأخرى أمامك.' },
-    { en: 'Squeeze the glute and tuck the pelvis, then shift forward slightly.', ar: 'اضغط المؤخرة وأمِل الحوض للخلف، ثم مِل للأمام قليلًا.' },
+    t('Elbow bent 90° at your side, a small towel between elbow and body.', 'المرفق مثني 90° بجانب الجسم ومنشفة صغيرة بينه وبين الجسم.'),
+    t('Rotate the forearm outward against the band, then return slowly.', 'دوّر الساعد للخارج ضد الشريط ثم ارجع ببطء.'),
   ],
-  tip: { en: 'Feel it in the front of the hip, not the lower back.', ar: 'الشعور في مقدمة الورك وليس في الظهر.' },
-  video: 'Half kneeling hip flexor stretch',
+  video: 'Band external rotation',
 };
 
-const figure4: PlanExercise = {
-  id: 'figure-4',
-  name: { en: 'Figure-4 stretch', ar: 'تمدد الرقم 4' },
-  dose: { en: '2 × 30–45 s each side', ar: '2 × 30–45 ثانية لكل جهة' },
-  steps: [
-    { en: 'On your back, cross one ankle over the opposite knee.', ar: 'على ظهرك، ضع كاحل رجل على ركبة الأخرى.' },
-    { en: 'Draw the lower thigh toward the chest until the hip stretches.', ar: 'اسحب الفخذ السفلى نحو صدرك حتى تشعر بتمدد مؤخرة الورك.' },
-  ],
-  tip: { en: 'Keep the head and neck relaxed on the floor.', ar: 'أبقِ الرأس والرقبة مرتخيين على الأرض.' },
-  video: 'Figure 4 stretch',
-};
+// ---------------------------------------------------------------- trunk & mobility
 
-const catCow: PlanExercise = {
+const catCamel: PlanExercise = {
+  // Id kept from the earlier plan so logged history stays linked.
   id: 'cat-cow',
-  name: { en: 'Cat–cow', ar: 'القط والبقرة' },
-  dose: { en: '2 × 10 slow reps with breathing', ar: '2 × 10 تكرارات بطيئة مع التنفس' },
+  name: sameText('Cat-Camel'),
+  dose: t('1 × 10', '1 × 10'),
   steps: [
-    { en: 'Hands under shoulders, knees under hips.', ar: 'اليدان تحت الكتفين والركبتان تحت الحوض.' },
-    { en: 'Exhale: round up, tuck the chin. Inhale: lower the belly, lift the chest.', ar: 'زفير: قوّس الظهر وأدخل الذقن. شهيق: أنزل البطن وارفع الصدر.' },
+    t('Hands under shoulders, knees under hips.', 'اليدان تحت الكتفين والركبتان تحت الحوض.'),
+    t('Slowly round then flatten the back with your breathing.', 'قوّس الظهر ثم أعده ببطء مع التنفس.'),
   ],
-  tip: { en: 'Comfortable range; don’t force the neck back.', ar: 'مدى مريح دون إجبار الرقبة للخلف.' },
-  video: 'Cat cow',
-};
-
-const childsPose: PlanExercise = {
-  id: 'childs-pose',
-  name: { en: 'Child’s pose', ar: 'وضعية الطفل' },
-  dose: { en: '2 × 30–45 s', ar: '2 × 30–45 ثانية' },
-  steps: [{ en: 'Sit back on your heels, reach forward and breathe into the lower back.', ar: 'اجلس على كعبيك ومدّ اليدين للأمام وتنفس إلى أسفل الظهر.' }],
-  video: 'Child’s pose',
-};
-
-const gluteBridge: PlanExercise = {
-  id: 'glute-bridge',
-  name: { en: 'Glute bridge', ar: 'جسر المؤخرة' },
-  dose: { en: '3 × 12, hold 2 s at the top', ar: '3 × 12، ثبّت ثانيتين في الأعلى' },
-  steps: [
-    { en: 'On your back, knees bent, feet hip-width.', ar: 'على ظهرك والركبتان مثنيتان والقدمان بعرض الحوض.' },
-    { en: 'Drive through the heels until shoulders, hips and knees line up.', ar: 'ادفع بالكعبين حتى يصبح الجسم خطًا من الكتفين للركبتين.' },
-  ],
-  tip: { en: 'Don’t over-lift into a lower-back arch.', ar: 'لا تبالغ بالرفع حتى يتقوّس أسفل الظهر.' },
-  video: 'Glute bridge',
-};
-
-const deadBug: PlanExercise = {
-  id: 'dead-bug',
-  name: { en: 'Dead bug', ar: 'الخنفساء الميتة' },
-  dose: { en: '3 × 8 each side', ar: '3 × 8 لكل جهة' },
-  steps: [
-    { en: 'On your back, arms up, knees bent 90° over the hips.', ar: 'على ظهرك والذراعان للأعلى والركبتان فوق الحوض بزاوية 90°.' },
-    { en: 'Keep the lower back down; lower the opposite arm and leg slowly.', ar: 'ثبّت أسفل الظهر وأنزل الذراع والرجل المتعاكستين ببطء.' },
-  ],
-  tip: { en: 'If the lower back lifts, shorten the range.', ar: 'إذا انفصل أسفل ظهرك عن الأرض فقلّل المدى.' },
-  video: 'Dead bug',
+  tip: t('Comfortable range; don’t force the neck back.', 'مدى مريح دون إجبار الرقبة للخلف.'),
+  video: 'Cat camel',
 };
 
 const birdDog: PlanExercise = {
   id: 'bird-dog',
-  name: { en: 'Bird dog', ar: 'الكلب والطائر' },
-  dose: { en: '3 × 8 each side, hold 3 s', ar: '3 × 8 لكل جهة، ثبّت 3 ثوانٍ' },
+  name: sameText('Bird Dog'),
+  dose: t('2 × 8 each side', '2 × 8 لكل جهة'),
   steps: [
-    { en: 'Hands and knees, neutral spine.', ar: 'على اليدين والركبتين، ظهر محايد.' },
-    { en: 'Reach one arm and the opposite leg level with the body; hold.', ar: 'مدّ ذراعًا والرجل المعاكسة بمستوى الجسم وثبّت.' },
+    t('Hands and knees, neutral spine.', 'على اليدين والركبتين، ظهر محايد.'),
+    t('Reach one arm and the opposite leg level with the body; hold.', 'مدّ ذراعًا والرجل المعاكسة بمستوى الجسم وثبّت.'),
   ],
-  tip: { en: 'Imagine a glass of water on your lower back.', ar: 'تخيّل كوب ماء على أسفل ظهرك لا يجب أن يقع.' },
+  tip: t('Imagine a glass of water on your lower back.', 'تخيّل كوب ماء على أسفل ظهرك لا يجب أن يقع.'),
   video: 'Bird dog',
 };
 
-const plank: PlanExercise = {
-  id: 'forearm-plank',
-  name: { en: 'Forearm plank', ar: 'البلانك على الساعدين' },
-  dose: { en: '3 × 20–40 s', ar: '3 × 20–40 ثانية' },
-  steps: [{ en: 'Elbows under shoulders, straight line head to heels; brace abs and glutes.', ar: 'المرفقان تحت الكتفين والجسم خط مستقيم، وشدّ البطن والمؤخرة.' }],
-  tip: { en: 'Lower-back pain → go back to dead bug or bird dog.', ar: 'إن آلمك أسفل الظهر فارجع إلى الخنفساء الميتة أو الكلب والطائر.' },
-  video: 'Forearm plank',
+const deadBug: PlanExercise = {
+  id: 'dead-bug',
+  name: sameText('Dead Bug'),
+  dose: t('2 × 10 each side', '2 × 10 لكل جهة'),
+  steps: [
+    t('On your back, arms up, knees bent 90° over the hips.', 'على ظهرك والذراعان للأعلى والركبتان فوق الحوض بزاوية 90°.'),
+    t('Keep the lower back down; lower the opposite arm and leg slowly.', 'ثبّت أسفل الظهر وأنزل الذراع والرجل المتعاكستين ببطء.'),
+  ],
+  tip: t('If the lower back lifts, shorten the range.', 'إذا انفصل أسفل ظهرك عن الأرض فقلّل المدى.'),
+  video: 'Dead bug',
 };
 
-// ---------------------------------------------------------------- gym lifts
+const chestStretch: PlanExercise = {
+  id: 'chest-stretch',
+  name: t('Chest stretch', 'تمدد الصدر'),
+  dose: t('2 × 20 s', '2 × 20 ثانية'),
+  steps: [t('Forearm on a door frame, step through gently until the chest stretches.', 'ضع ساعدك على إطار الباب وتقدّم برفق حتى تشعر بتمدد الصدر.')],
+  video: 'Doorway chest stretch',
+};
 
-const gym = (
-  id: string,
-  name: string,
-  reps: Text,
-  tip: Text,
-  restSeconds: number,
-  nameAr?: string,
-): PlanExercise => ({
+const foamRollerThoracic: PlanExercise = {
+  id: 'foam-roller-thoracic',
+  name: t('Foam roller thoracic mobility', 'حركة الصدر على Foam Roller'),
+  dose: t('8 reps, if comfortable', '8 تكرارات إذا كانت مريحة'),
+  steps: [t('Roller across the upper back, hands supporting the head; extend gently over it.', 'الرول عرضيًا خلف أعلى الظهر واليدان تسندان الرأس؛ مِل للخلف فوقه برفق.')],
+  tip: t('Skip it if it irritates the neck.', 'اتركه إن أثار الرقبة.'),
+  video: 'Foam roller thoracic extension',
+};
+
+const walk = (id: string, en: string, ar: string): PlanExercise => ({
   id,
-  name: { en: name, ar: nameAr ?? name },
-  dose: gymDose(reps.en, reps.ar),
+  name: t('Walk', 'مشي'),
+  dose: t(en, ar),
+  video: 'Brisk walking',
+});
+
+// ---------------------------------------------------------------- gym
+
+/** A gym exercise: `perSet` is the reps (or time) per set; sets × RIR follow the progression phase. */
+const gym = (id: string, name: string, perSet: Text, restSeconds: number, tip?: Text): PlanExercise => ({
+  id,
+  name: sameText(name),
+  dose: doseForPhase(perSet, PROGRESSION[0]),
+  perSet,
   tip,
   video: name,
   restSeconds,
 });
 
-const reps = (en: string, ar = en): Text => ({ en, ar });
+const progressive = (exercise: PlanExercise, id: string, perSet: Text): PlanExercise => ({
+  ...exercise,
+  id,
+  dose: doseForPhase(perSet, PROGRESSION[0]),
+  perSet,
+});
+
+const sets = (reps: string): Text => sameText(reps);
+const setsEach = (reps: string, en: string, ar: string): Text => t(`${reps} ${en}`, `${reps} ${ar}`);
+
+const cableLateralRaise = gym('cable-lateral-raise', 'Cable Lateral Raise', sets('15'), ISOLATION_REST, t('Don’t hike the shoulders.', 'لا ترفع الكتفين نحو الأذنين.'));
 
 // ---------------------------------------------------------------- blocks
 
 export const PLAN_BLOCKS: Record<string, PlanBlock> = {
-  neck: {
-    id: 'neck',
-    title: { en: 'Neck & shoulder blades', ar: 'الرقبة ولوح الكتف' },
-    icon: 'self_improvement',
-    exercises: [chinNod, neckIsometrics, proneYT, thoracicExtension, wallAngel],
+  warmup: {
+    id: 'warmup',
+    title: t('Warm-up before the gym', 'الإحماء قبل الجيم'),
+    icon: 'local_fire_department',
+    exercises: [
+      { id: 'warmup-cardio', name: t('Walk or bike', 'مشي أو دراجة'), dose: t('5 min', '5 دقائق'), video: 'Warm up bike' },
+      { id: 'warmup-shoulders', name: t('Shoulder mobility', 'حركة الكتفين'), dose: t('10 reps', '10 تكرارات'), video: 'Shoulder mobility warm up' },
+      { id: 'warmup-thoracic', name: t('Light thoracic mobility', 'حركات خفيفة للعمود الصدري'), dose: t('A few easy reps', 'تكرارات خفيفة'), video: 'Thoracic mobility warm up' },
+      { id: 'warmup-sets', name: t('Warm-up sets', 'مجموعات إحمائية'), dose: t('2 light sets of the first exercise', 'مجموعتان إحمائيتان للتمرين الأول'), video: 'Warm up sets' },
+    ],
   },
-  neckShort: {
-    id: 'neckShort',
-    title: { en: 'Short neck routine', ar: 'روتين رقبة قصير' },
-    icon: 'self_improvement',
-    exercises: [chinNod, thoracicExtension],
+  upperA: {
+    id: 'upperA',
+    title: t('Gym — Upper A', 'الجيم — Upper A'),
+    icon: 'fitness_center',
+    exercises: [
+      gym('incline-db-press', 'Incline Dumbbell Press', sets('10'), COMPOUND_REST, t('A weight you control without straining the neck.', 'وزن تتحكم به دون شدّ الرقبة.')),
+      gym('chest-supported-row', 'Chest Supported Row', sets('10'), COMPOUND_REST, t('Neutral neck, eyes down.', 'الرقبة محايدة والنظر للأرض.')),
+      gym('machine-chest-press', 'Machine Chest Press', sets('12'), COMPOUND_REST),
+      gym('lat-pulldown', 'Neutral Grip Lat Pulldown', sets('12'), COMPOUND_REST, t('Pull to the upper chest; no neck jutting.', 'اسحب إلى أعلى الصدر دون دفع الرأس.')),
+      cableLateralRaise,
+      gym('triceps-pushdown', 'Rope Triceps Pushdown', sets('12'), ISOLATION_REST),
+      gym('db-curl', 'Dumbbell Biceps Curl', sets('12'), ISOLATION_REST),
+      gym('face-pull', 'Face Pull', sets('15'), ISOLATION_REST, t('Light; no shrugging.', 'وزن خفيف دون رفع الكتفين.')),
+    ],
   },
-  hips: {
-    id: 'hips',
-    title: { en: 'Hips & inner thigh', ar: 'الورك والفخذ الداخلي' },
+  lowerA: {
+    id: 'lowerA',
+    title: t('Gym — Lower A', 'الجيم — Lower A'),
+    icon: 'fitness_center',
+    exercises: [
+      gym('hack-squat', 'Hack Squat', sets('10'), COMPOUND_REST),
+      gym('romanian-deadlift', 'Romanian Deadlift', sets('10'), COMPOUND_REST, t('If it provokes lower-back pain, swap it for Hip Thrust.', 'إذا أثار ألم أسفل الظهر، استبدله بـ Hip Thrust.')),
+      gym('bulgarian-split-squat', 'Bulgarian Split Squat', setsEach('10', 'each leg', 'لكل رجل'), COMPOUND_REST),
+      gym('seated-leg-curl', 'Seated Leg Curl', sets('12'), ISOLATION_REST),
+      gym('standing-calf-raise', 'Standing Calf Raise', sets('15'), ISOLATION_REST),
+      progressive(deadBug, 'gym-dead-bug', t('10 each side', '10 لكل جهة')),
+      gym('side-plank', 'Side Plank', t('20 s each side', '20 ثانية لكل جهة'), ISOLATION_REST),
+    ],
+  },
+  upperB: {
+    id: 'upperB',
+    title: t('Gym — Upper B', 'الجيم — Upper B'),
+    icon: 'fitness_center',
+    exercises: [
+      gym('flat-db-press', 'Flat Dumbbell Press', sets('10'), COMPOUND_REST),
+      gym('cs-machine-row', 'Chest Supported Machine Row', sets('10'), COMPOUND_REST),
+      gym('single-arm-cable-row', 'Single Arm Cable Row', sets('12'), COMPOUND_REST),
+      gym('landmine-press', 'Landmine Press', sets('10'), COMPOUND_REST),
+      gym('rear-delt-fly', 'Rear Delt Fly', sets('15'), ISOLATION_REST),
+      cableLateralRaise,
+      gym('hammer-curl', 'Hammer Curl', sets('12'), ISOLATION_REST),
+      gym('triceps-pushdown', 'Triceps Cable Pushdown', sets('12'), ISOLATION_REST),
+    ],
+  },
+  lowerB: {
+    id: 'lowerB',
+    title: t('Gym — Lower B', 'الجيم — Lower B'),
+    icon: 'fitness_center',
+    exercises: [
+      gym('leg-press', 'Leg Press', sets('12'), COMPOUND_REST),
+      gym('hip-thrust', 'Hip Thrust', sets('10'), COMPOUND_REST, t('Squeeze the glutes without arching.', 'اعصر المؤخرة دون تقويس أسفل الظهر.')),
+      gym('walking-lunges', 'Walking Lunges', setsEach('10', 'each leg', 'لكل رجل'), COMPOUND_REST),
+      gym('leg-extension', 'Leg Extension', sets('12'), ISOLATION_REST),
+      gym('lying-leg-curl', 'Lying Leg Curl', sets('12'), ISOLATION_REST),
+      gym('calf-raise', 'Calf Raise', sets('15'), ISOLATION_REST),
+      gym('pallof-press', 'Pallof Press', setsEach('12', 'each side', 'لكل جهة'), ISOLATION_REST, t('Hips and shoulders square.', 'ثبّت الحوض والكتفين للأمام.')),
+      progressive(birdDog, 'gym-bird-dog', t('8 each side', '8 لكل جهة')),
+    ],
+  },
+  neckA: {
+    id: 'neckA',
+    title: t('Home — neck rehab', 'المنزل — تأهيل الرقبة'),
+    icon: 'self_improvement',
+    note: t('After the gym or at a separate time.', 'بعد الجيم أو في وقت منفصل.'),
+    exercises: [
+      chinTuck,
+      deepNeckFlexor,
+      neckIsometrics,
+      wallSlides,
+      bandPullApart,
+      thoracicExtension,
+    ],
+  },
+  neckB: {
+    id: 'neckB',
+    title: t('Home — neck rehab', 'المنزل — تأهيل الرقبة'),
+    icon: 'self_improvement',
+    note: t('After the gym or at a separate time.', 'بعد الجيم أو في وقت منفصل.'),
+    exercises: [chinTuck, deepNeckFlexor, neckIsometrics, bandPullApart, wallSlides, openBook],
+  },
+  trunkA: {
+    id: 'trunkA',
+    title: t('Home — trunk & mobility', 'المنزل — الجذع والحركة'),
     icon: 'accessibility_new',
-    exercises: [clamshell, adductorRockBack, hipAbduction, hipFlexorStretch, figure4],
+    exercises: [walk('walk-short', '10–15 min, light', '10–15 دقيقة، خفيف'), catCamel, birdDog, chestStretch],
   },
-  core: {
-    id: 'core',
-    title: { en: 'Core & glutes', ar: 'الجذع والمؤخرة' },
-    icon: 'sports_gymnastics',
-    exercises: [catCow, gluteBridge, deadBug, birdDog, plank],
+  trunkB: {
+    id: 'trunkB',
+    title: t('Home — recovery & mobility', 'المنزل — تعافٍ وحركة'),
+    icon: 'accessibility_new',
+    exercises: [walk('walk-short', '10–15 min', '10–15 دقيقة'), chestStretch, foamRollerThoracic],
   },
-  mobility: {
-    id: 'mobility',
-    title: { en: 'Light movement', ar: 'حركة خفيفة' },
+  rehabFull: {
+    id: 'rehabFull',
+    title: t('Home rehab session — 20 min', 'جلسة تأهيل منزلية — 20 دقيقة'),
+    icon: 'self_improvement',
+    exercises: [
+      { ...chinTuck, dose: t('2 × 10, hold 5 s', '2 × 10، تثبيت 5 ثوانٍ') },
+      { ...deepNeckFlexor, dose: t('2 × 8, hold 5 s', '2 × 8، تثبيت 5 ثوانٍ') },
+      wallAngels,
+      { ...thoracicExtension, dose: t('2 × 8', '2 × 8') },
+      birdDog,
+      bandExternalRotation,
+    ],
+  },
+  rehabLight: {
+    id: 'rehabLight',
+    title: t('Home rehab — lighter session', 'تأهيل منزلي — جلسة أخف'),
     icon: 'spa',
-    exercises: [catCow, hipFlexorStretch, childsPose],
+    exercises: [
+      chinTuck,
+      { ...neckIsometrics, dose: t('2 × 5 s each direction — front and sides', '2 × 5 ثوانٍ لكل اتجاه — أمام وجانبين') },
+      wallSlides,
+      bandPullApart,
+      openBook,
+      catCamel,
+    ],
   },
   walk: {
     id: 'walk',
-    title: { en: 'Walk', ar: 'المشي' },
+    title: t('Walk', 'المشي'),
     icon: 'directions_walk',
-    exercises: [
-      {
-        id: 'brisk-walk',
-        name: { en: 'Brisk walk', ar: 'مشي سريع' },
-        dose: { en: '25–30 min', ar: '25–30 دقيقة' },
-        video: 'Brisk walking',
-      },
-    ],
-  },
-  cardio: {
-    id: 'cardio',
-    title: { en: 'Cardio', ar: 'كارديو' },
-    icon: 'directions_bike',
-    exercises: [
-      {
-        id: 'cardio-session',
-        name: { en: 'Bike or elliptical', ar: 'دراجة ثابتة أو إهليلجي' },
-        dose: { en: '25–30 min, moderate', ar: '25–30 دقيقة بجهد معتدل' },
-        tip: { en: 'Switch to walking if the saddle aggravates the inner thighs.', ar: 'بدّل إلى المشي إن زاد الجلوس على المقعد ألم الفخذ.' },
-        video: 'Stationary bike workout beginner',
-      },
-    ],
-  },
-  gymA: {
-    id: 'gymA',
-    title: { en: 'Gym A — back & shoulder blades', ar: 'جيم A — الظهر ولوح الكتف' },
-    icon: 'fitness_center',
-    exercises: [
-      gym('chest-supported-row', 'Chest-supported row', reps('10–12'), { en: 'Neutral neck, eyes down.', ar: 'الرقبة محايدة والنظر للأرض.' }, COMPOUND_REST),
-      gym('machine-chest-press', 'Machine chest press', reps('8–12'), { en: 'Head and back supported, neck relaxed.', ar: 'الرأس والظهر مسنودان والرقبة مسترخية.' }, COMPOUND_REST),
-      gym('leg-press', 'Leg press', reps('10–12'), { en: 'Don’t let the pelvis curl off the seat.', ar: 'لا تنزل لمدى يرفع الحوض عن المسند.' }, COMPOUND_REST),
-      gym('lat-pulldown', 'Neutral-grip lat pulldown', reps('10–12'), { en: 'Pull to the upper chest; no neck jutting.', ar: 'اسحب إلى أعلى الصدر دون دفع الرأس.' }, COMPOUND_REST),
-      gym('seated-leg-curl', 'Seated leg curl', reps('12–15'), { en: 'Control the lowering.', ar: 'تحكّم في النزول.' }, ISOLATION_REST),
-      gym('face-pull', 'Face pull', reps('15'), { en: 'Light; no shrugging.', ar: 'وزن خفيف دون رفع الكتفين.' }, ISOLATION_REST),
-      { ...deadBug, id: 'gym-dead-bug', dose: { en: '2 × 8 each side', ar: '2 × 8 لكل جهة' } },
-    ],
-  },
-  gymB: {
-    id: 'gymB',
-    title: { en: 'Gym B — glutes, trunk & hips', ar: 'جيم B — الأرداف والجذع والورك' },
-    icon: 'fitness_center',
-    exercises: [
-      gym('goblet-squat', 'Goblet squat', reps('10–12'), { en: 'Comfortable depth for the hips.', ar: 'اعتمد مدى مريحًا للورك.' }, COMPOUND_REST),
-      gym('seated-cable-row', 'Seated cable row', reps('10–12'), { en: 'Steady torso, no rocking.', ar: 'جذع ثابت بلا تأرجح.' }, COMPOUND_REST),
-      gym('incline-db-press', 'Incline dumbbell press', reps('10'), { en: 'A weight you control without straining the neck.', ar: 'وزن تتحكم به دون شدّ الرقبة.' }, COMPOUND_REST),
-      gym('hip-thrust', 'Hip thrust', reps('10–12'), { en: 'Squeeze the glutes without arching.', ar: 'اعصر المؤخرة دون تقويس أسفل الظهر.' }, COMPOUND_REST),
-      gym('pallof-press', 'Pallof press', { en: '12 each side', ar: '12 لكل جهة' }, { en: 'Hips and shoulders square.', ar: 'ثبّت الحوض والكتفين للأمام.' }, ISOLATION_REST),
-    ],
-  },
-  gymC: {
-    id: 'gymC',
-    title: { en: 'Gym C — balance & general strength', ar: 'جيم C — توازن وقوة عامة' },
-    icon: 'fitness_center',
-    exercises: [
-      gym('cable-pull-through', 'Cable pull-through', reps('10'), { en: 'Light; hip hinge with a neutral back.', ar: 'خفيف؛ حركة مفصلية للورك بظهر محايد.' }, COMPOUND_REST),
-      gym('cs-db-row', 'Chest-supported dumbbell row', reps('10–12'), { en: 'Slow and controlled.', ar: 'تحكّم وبدون تأرجح.' }, COMPOUND_REST),
-      gym('lateral-raise', 'Machine lateral raise', reps('12–15'), { en: 'Don’t hike the shoulders.', ar: 'لا ترفع الكتفين نحو الأذنين.' }, ISOLATION_REST),
-      gym('low-step-up', 'Low step-up', { en: '10 each leg', ar: '10 لكل رجل' }, { en: 'Low box first.', ar: 'ارتفاع منخفض في البداية.' }, COMPOUND_REST),
-      gym('triceps-pushdown', 'Triceps pushdown', reps('10–12'), { en: 'Elbows pinned at your sides.', ar: 'المرفقان ثابتان بجانب الجسم.' }, ISOLATION_REST),
-      gym('db-curl', 'Dumbbell biceps curl', reps('10–12'), { en: 'No swinging.', ar: 'بلا تأرجح.' }, ISOLATION_REST),
-      { ...birdDog, id: 'gym-bird-dog', dose: { en: '2 × 8 each side, hold 3 s', ar: '2 × 8 لكل جهة، ثبّت 3 ثوانٍ' } },
-    ],
+    exercises: [walk('brisk-walk', '20–30 min, comfortable pace', '20–30 دقيقة بوتيرة مريحة')],
   },
 };
 
-/** Weekly schedule from the plan (Saturday-first week). Friday is rest. */
+/** Each day's headline and focus, as in the weekly table. */
+export const PLAN_DAYS: Record<WeekDay, { title: Text; focus: Text }> = {
+  6: { title: t('Upper A + home rehab', 'Upper A + تأهيل منزلي'), focus: t('Chest, back, shoulders and arms', 'صدر وظهر وأكتاف وذراعان') },
+  0: { title: t('Lower A + trunk rehab', 'Lower A + تأهيل الجذع'), focus: t('Legs and trunk muscles', 'أرجل وعضلات الجذع') },
+  1: { title: t('Home rehab + walk', 'تأهيل منزلي + مشي'), focus: t('Neck and upper-back mobility', 'حركة الرقبة والظهر العلوي') },
+  2: { title: t('Rest & light activity', 'راحة ونشاط خفيف'), focus: t('Walking and moving through the day', 'مشي وحركة خلال اليوم') },
+  3: { title: t('Upper B + home rehab', 'Upper B + تأهيل منزلي'), focus: t('Chest, back, shoulders and arms', 'صدر وظهر وأكتاف وذراعان') },
+  4: { title: t('Lower B + trunk rehab', 'Lower B + تأهيل الجذع'), focus: t('Legs, hips and trunk muscles', 'أرجل وورك وعضلات الجذع') },
+  5: { title: t('Home rehab + walk', 'تأهيل منزلي + مشي'), focus: t('Recovery and light movement', 'تعافٍ وحركة خفيفة') },
+};
+
+/** What the plan is built around, shown above the rules. */
+export const PLAN_INTRO: Text = t(
+  'Built around chronic lower-neck pain that worsens when tilting the head back, pain between the shoulder blades, and symptoms that improve with exercise. Rehab load is spread so it doesn’t pile on top of resistance-training fatigue.',
+  'البرنامج مبني على حالتك: ألم مزمن أسفل الرقبة يزداد مع إرجاع الرأس، ألم بين لوحي الكتف، وتحسن الأعراض مع النشاط الرياضي. وُزّعت الأحمال بحيث لا تتراكم تمارين التأهيل فوق إجهاد تمارين المقاومة.',
+);
+
+/** Rules not to compromise on. */
+export const PLAN_RULES: Text[] = [
+  t('No neck harness or weights on the head at this stage.', 'لا تستخدم Neck Harness أو أوزانًا على الرأس في هذه المرحلة.'),
+  t('Don’t force the neck to look up.', 'لا تجبر الرقبة على النظر للأعلى.'),
+  t('Don’t train to failure in the first two weeks.', 'لا تتدرب حتى الفشل العضلي في أول أسبوعين.'),
+  t('If pain increases and lasts into the next day, reduce the load or volume.', 'إذا زاد الألم واستمر إلى اليوم التالي، قلل الحمل أو حجم التدريب.'),
+  t('New weakness or numbness → stop the exercise and get a medical assessment.', 'إذا ظهر ضعف أو تنميل جديد، أوقف التمرين واطلب تقييمًا طبيًا.'),
+  t('You don’t need to do the full rehab routine twice a day.', 'لا تحتاج إلى أداء تمارين التأهيل كاملة مرتين يوميًا.'),
+];
+
+/** Weekly schedule (Saturday-first week). Tuesday is rest. */
 export const PLAN_SCHEDULE: Record<WeekDay, string[]> = {
-  6: ['gymA', 'neck'],
-  0: ['walk', 'hips'],
-  1: ['gymB', 'neckShort'],
-  2: ['walk', 'neck', 'core'],
-  3: ['gymC'],
-  4: ['cardio', 'mobility'],
-  5: [],
+  6: ['warmup', 'upperA', 'neckA'],
+  0: ['warmup', 'lowerA', 'trunkA'],
+  1: ['rehabFull', 'walk'],
+  2: [],
+  3: ['warmup', 'upperB', 'neckB'],
+  4: ['warmup', 'lowerB', 'trunkB'],
+  5: ['rehabLight', 'walk'],
 };
 
 export function blocksForDay(day: WeekDay): PlanBlock[] {
@@ -411,27 +496,27 @@ export interface PlanHabitTemplate {
 
 export const PLAN_HABITS: PlanHabitTemplate[] = [
   {
-    title: { en: 'Gym — full body', ar: 'الجيم — جسم كامل' },
+    title: t('Gym — upper / lower', 'الجيم — علوي / سفلي'),
     category: 'exercise',
-    schedule: [1, 3, 6],
-    blocks: ['gymA', 'gymB', 'gymC'],
+    schedule: [6, 0, 3, 4],
+    blocks: ['warmup', 'upperA', 'lowerA', 'upperB', 'lowerB'],
   },
   {
-    title: { en: 'Neck routine', ar: 'روتين الرقبة' },
+    title: t('Neck & upper-back rehab', 'تأهيل الرقبة والظهر العلوي'),
     category: 'health',
-    schedule: [1, 2, 6],
-    blocks: ['neck', 'neckShort'],
+    schedule: [6, 1, 3, 5],
+    blocks: ['neckA', 'neckB', 'rehabFull', 'rehabLight'],
   },
   {
-    title: { en: 'Walk / cardio 25–30 min', ar: 'مشي / كارديو 25–30 دقيقة' },
+    title: t('Trunk & mobility', 'الجذع والحركة'),
+    category: 'health',
+    schedule: [0, 4],
+    blocks: ['trunkA', 'trunkB'],
+  },
+  {
+    title: t('Walk 20–30 min', 'مشي 20–30 دقيقة'),
     category: 'exercise',
-    schedule: [0, 2, 4],
-    blocks: ['walk', 'cardio'],
-  },
-  {
-    title: { en: 'Hips & core routine', ar: 'روتين الورك والجذع' },
-    category: 'health',
-    schedule: [0, 2],
-    blocks: ['hips', 'core'],
+    schedule: [1, 5],
+    blocks: ['walk'],
   },
 ];

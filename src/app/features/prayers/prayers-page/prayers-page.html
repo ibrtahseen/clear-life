@@ -8,7 +8,9 @@
     </app-inline-message>
   }
 
-  @if (nextPrayer(); as next) {
+  <app-day-strip [selected]="selectedDate()" [today]="todayIsoDate()" (selectedChange)="selectDay($event)" />
+
+  @if (isSelectedToday() && nextPrayer(); as next) {
     <section class="prayers__countdown">
       <span class="prayers__countdown-label">{{ 'prayers.nextPrayer' | translate }}</span>
       <span class="prayers__countdown-name">{{ 'prayers.' + next.name | translate }}</span>

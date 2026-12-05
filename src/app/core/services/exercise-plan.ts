@@ -62,15 +62,23 @@ export class ExercisePlan {
   }
 
   async toggleToday(exercise: PlanExercise): Promise<void> {
-    const before = this.todayDoneIds();
+    await this.toggle(this.todayIso(), exercise, this.todayDoneIds());
+  }
+
+  /**
+   * Ticks or unticks an exercise on any day, past or future. `before` is that day's current
+   * done ids; the updated set is returned (and mirrored into today's state when it's today).
+   */
+  async toggle(date: IsoDate, exercise: PlanExercise, before: ReadonlySet<string>): Promise<Set<string>> {
     const after = new Set(before);
     const completed = !before.has(exercise.id);
     if (completed) after.add(exercise.id);
     else after.delete(exercise.id);
 
-    this.todayDoneIds.set(after);
-    await this.exerciseLog.setCompletion(this.todayIso(), exercise.id, completed);
-    await this.syncHabits(before, after);
+    if (date === this.todayIso()) this.todayDoneIds.set(after);
+    await this.exerciseLog.setCompletion(date, exercise.id, completed);
+    await this.syncHabits(date, before, after);
+    return after;
   }
 
   /** Creates the plan habits the user doesn't have yet, titled in the current language. */
@@ -98,12 +106,16 @@ export class ExercisePlan {
   }
 
   /**
-   * Ticks a plan habit when the last exercise of its blocks today is done, and unticks it
-   * when that full set is broken again. A habit ticked by hand is left alone otherwise.
+   * Ticks a plan habit on `date` when the last exercise of its blocks that day is done, and
+   * unticks it when that full set is broken again. A habit ticked by hand is left alone otherwise.
    */
-  private async syncHabits(before: ReadonlySet<string>, after: ReadonlySet<string>): Promise<void> {
+  private async syncHabits(date: IsoDate, before: ReadonlySet<string>, after: ReadonlySet<string>): Promise<void> {
+    const isToday = date === this.todayIso();
+    const dayBlocks = blocksForDay(dayjs(date).day() as WeekDay);
+    let history: Map<number, boolean> | null = null;
+
     for (const template of PLAN_HABITS) {
-      const blocks = this.todayBlocks().filter((b) => template.blocks.includes(b.id));
+      const blocks = dayBlocks.filter((b) => template.blocks.includes(b.id));
       if (blocks.length === 0) continue;
 
       const ids = [...exerciseIdsOf(blocks)];
@@ -113,8 +125,17 @@ export class ExercisePlan {
 
       const habit = this.linkedHabit(template);
       if (!habit?.id) continue;
-      const habitDone = this.habitService.completionMap().get(habit.id) ?? false;
-      if (habitDone !== isComplete) await this.habitService.toggleToday(habit.id);
+      if (isToday) {
+        const habitDone = this.habitService.completionMap().get(habit.id) ?? false;
+        if (habitDone !== isComplete) await this.habitService.toggleToday(habit.id);
+        continue;
+      }
+      history ??= new Map((await this.habitService.historyForDate(date)).map((e) => [e.habitId, e.completed]));
+      const habitDone = history.get(habit.id) ?? false;
+      if (habitDone !== isComplete) {
+        await this.habitService.toggleForDate(habit.id, date, habitDone);
+        history.set(habit.id, isComplete);
+      }
     }
   }
 }

@@ -1,0 +1,28 @@
+<div class="day-strip__nav">
+  <button mat-icon-button type="button" [attr.aria-label]="'dayStrip.prevWeek' | translate" (click)="shiftWeek(-1)">
+    <mat-icon>chevron_left</mat-icon>
+  </button>
+  <span class="day-strip__range">{{ rangeLabel() }}</span>
+  @if (selected() !== today()) {
+    <button mat-button type="button" (click)="select(today())">{{ 'dayStrip.today' | translate }}</button>
+  }
+  <button mat-icon-button type="button" [attr.aria-label]="'dayStrip.nextWeek' | translate" (click)="shiftWeek(1)">
+    <mat-icon>chevron_right</mat-icon>
+  </button>
+</div>
+
+<div class="day-strip__days">
+  @for (date of weekDates(); track date) {
+    <button
+      type="button"
+      class="day-strip__day"
+      [class.day-strip__day--active]="selected() === date"
+      [class.day-strip__day--today]="date === today()"
+      [attr.aria-pressed]="selected() === date"
+      (click)="select(date)"
+    >
+      <span class="day-strip__name">{{ weekdayLabel(date) }}</span>
+      <span class="day-strip__num">{{ dayNumber(date) }}</span>
+    </button>
+  }
+</div>

@@ -1,4 +1,4 @@
-import { GeoLocation, Language, ThemeMode, WeekDay } from './common.model';
+import { GeoLocation, IsoDate, Language, ThemeMode, WeekDay } from './common.model';
 import { Madhab, PrayerMethod } from './prayer.model';
 
 export interface NotificationSettings {
@@ -17,6 +17,8 @@ export interface AppSettings {
   madhab: Madhab;
   notifications: NotificationSettings;
   quranPagePerPry: number;
+  /** First day of week 1 of the exercise plan's progression; null until the plan page is first opened. */
+  planStartDate: IsoDate | null;
   updatedAt: string;
 }
 

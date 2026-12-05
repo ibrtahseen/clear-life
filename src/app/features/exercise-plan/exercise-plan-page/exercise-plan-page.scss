@@ -20,7 +20,7 @@
 
 .plan__tabs {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 0.4rem;
   margin-bottom: 1rem;
 }
@@ -41,54 +41,93 @@
   }
 }
 
-.plan__frame {
-  display: block;
-  width: 100%;
-  height: calc(100dvh - 14rem);
-  border: 1px solid var(--mat-sys-outline-variant);
+.plan__day-info {
+  margin-bottom: 0.75rem;
+
+  h2 {
+    margin: 0;
+    font-size: 1.1rem;
+  }
+
+  p {
+    margin: 0.15rem 0 0;
+    color: var(--mat-sys-on-surface-variant);
+    font-size: 0.9rem;
+  }
+}
+
+.plan__phase {
+  padding: 0.75rem 1rem;
+  margin-bottom: 0.75rem;
   border-radius: 20px;
+  border: 1px solid var(--mat-sys-outline-variant);
+  background: color-mix(in srgb, var(--mat-sys-primary) 6%, transparent);
+
+  p {
+    margin: 0.35rem 0 0;
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
 }
 
-.plan__day-strip {
+.plan__phase-head {
   display: flex;
-  gap: 0.4rem;
-  overflow-x: auto;
-  padding-bottom: 0.25rem;
-  margin-bottom: 1rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+
+  // Chevrons point the reading direction in RTL.
+  :host-context([dir='rtl']) & mat-icon {
+    transform: scaleX(-1);
+  }
 }
 
-.plan__day-btn {
-  flex: 1 0 2.75rem;
+.plan__phase-title {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.15rem;
-  padding: 0.5rem 0.4rem;
-  border-radius: 14px;
-  border: 1px solid transparent;
-  background: color-mix(in srgb, var(--mat-sys-surface) 70%, transparent);
-  color: inherit;
-  cursor: pointer;
-  font: inherit;
+  text-align: center;
 
-  &--today {
-    border-color: var(--mat-sys-primary);
-  }
-
-  &--active {
-    background: color-mix(in srgb, var(--mat-sys-primary) 18%, transparent);
+  span {
+    font-size: 0.9rem;
     color: var(--mat-sys-primary);
   }
 }
 
-.plan__day-name {
-  font-size: 0.65rem;
-  opacity: 0.65;
+.plan__phase-note {
+  text-align: center;
 }
 
-.plan__day-num {
+.plan__rules {
+  padding: 0.6rem 1rem;
+  margin-bottom: 1rem;
+  border-radius: 20px;
+  border: 1px solid var(--mat-sys-outline-variant);
+
+  summary {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+    font-weight: 500;
+  }
+
+  p,
+  ul {
+    font-size: 0.9rem;
+    line-height: 1.6;
+  }
+
+  ul {
+    padding-inline-start: 1.25rem;
+  }
+}
+
+.plan__block-note {
+  margin: -0.25rem 0 0.75rem;
   font-size: 0.85rem;
-  font-weight: 600;
+  line-height: 1.5;
+  color: var(--mat-sys-on-surface-variant);
 }
 
 .plan__rest-day {
@@ -271,10 +310,6 @@
 }
 
 @media (min-width: 900px) {
-  .plan__frame {
-    height: calc(100dvh - 10rem);
-  }
-
   .plan__rest-timer {
     bottom: 1.5rem;
   }
